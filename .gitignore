@@ -1,0 +1,112 @@
+# ==========================================
+# GridMind-Sabinus - Git Ignore Configuration
+# ==========================================
+
+# ----------------------
+# Environment and secrets
+# ----------------------
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# ----------------------
+# Go build artefacts
+# ----------------------
+bin/
+build/
+dist/
+*.exe
+*.out
+*.test
+coverage.out
+
+# ----------------------
+# Python
+# ----------------------
+__pycache__/
+*.py[cod]
+*.pyo
+
+.venv/
+venv/
+env/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# ----------------------
+# Node.js
+# ----------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Keep package-lock.json and other lockfiles tracked.
+
+# ----------------------
+# Generated frontend files
+# ----------------------
+static/css/app.css
+
+# ----------------------
+# Databases and local data
+# ----------------------
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+
+# Private uploaded documents
+data/local_uploads/*
+!data/local_uploads/.gitkeep
+
+# ----------------------
+# Logs and temporary files
+# ----------------------
+*.log
+tmp/
+.temp/
+.temp-*
+
+# ----------------------
+# Test and coverage reports
+# ----------------------
+test-results/
+playwright-report/
+coverage/
+reports/generated/
+
+# ----------------------
+# Docker local overrides
+# ----------------------
+docker-compose.override.yaml
+docker-compose.override.yml
+
+# ----------------------
+# IDE and editor files
+# ----------------------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ----------------------
+# Operating system files
+# ----------------------
+.DS_Store
+Thumbs.db
+desktop.ini
