@@ -1,0 +1,29 @@
+{
+  "name": "gridmind-sabinus",
+  "version": "1.0.0",
+  "description": "**GridMind-Sabinus** is a configurable, simulation-first Energy Management System (EMS) designed to monitor, analyse and optimise hybrid microgrid operations.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:css": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css",
+    "watch:css": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kasi4ril/GridMind-Sabinus.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/kasi4ril/GridMind-Sabinus/issues"
+  },
+  "homepage": "https://github.com/kasi4ril/GridMind-Sabinus#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

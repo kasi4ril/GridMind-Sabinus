@@ -33,33 +33,50 @@ Completion requires the relevant acceptance criteria and verification tests to p
 
 ## 3. T01.1 — Repository Governance
 
-| Item | Current status | Evidence / outstanding action |
+Status: COMPLETE
+
+| Item | Status | Evidence |
 |---|---|---|
-| Project root | COMPLETE | Repository directory created |
-| Documentation folders | COMPLETE | All 11 directories verified using `find` |
-| AGENTS.md | REVIEW_REQUIRED | 545 lines; opening and closing sections inspected |
-| CONTRIBUTING.md | REVIEW_REQUIRED | 332 lines; full review pending |
-| .editorconfig | REVIEW_REQUIRED | 48 lines; content inspected |
-| .gitignore | REVIEW_REQUIRED | File exists; ignore rules require verification |
-| .env.example | COMPLETE | 118 lines; example configuration is trackable |
-| Local .env | COMPLETE | 118 lines; confirmed ignored by Git |
-| README.md | IN_PROGRESS | Expanded; duplicate heading and complete content require verification |
-| Implementation status | IN_PROGRESS | Current register created |
+| Project root and documentation folders | COMPLETE | Repository structure and all 11 documentation directories verified |
+| AGENTS.md | COMPLETE | Repository governance, source of truth, task sequence and handover requirements reviewed |
+| CONTRIBUTING.md | COMPLETE | Development workflow, testing, documentation, commits and security requirements reviewed |
+| .editorconfig | COMPLETE | Editor configuration inspected |
+| .gitignore | COMPLETE | `.env` ignore rule verified |
+| .env.example | COMPLETE | Tracked template; sensitive values use replacement placeholders |
+| Local .env | COMPLETE | Confirmed ignored by Git; private values are not committed |
+| README.md | COMPLETE | Repository tree corrected; planned capabilities distinguished from implemented functionality |
+| First-afternoon handover guide | COMPLETE | `docs/handover/first-afternoon-guide.md` created |
+| Implementation status register | COMPLETE | Evidence and completion status recorded |
 
 ## 4. T01.2 — Go Backend Foundation
 
-Status: NOT_STARTED
+Status: COMPLETE
 
-Expected deliverables:
+| Deliverable | Status | Evidence |
+|---|---|---|
+| Go module and dependencies | COMPLETE | `go.mod`, `go.sum`; Chi v5.5.0 |
+| Application entry point | COMPLETE | `cmd/api/main.go` |
+| HTTP router and middleware | COMPLETE | Chi router, request IDs, request logging and panic recovery |
+| Configuration loader | COMPLETE | Environment configuration and validation tests |
+| Structured logging | COMPLETE | Standard library `log/slog` JSON logger |
+| Health endpoint | COMPLETE | `/healthz` returns HTTP 200; automated test passes |
+| Readiness endpoint | COMPLETE | `/readyz` returns HTTP 200; application-level placeholder |
+| Graceful shutdown | COMPLETE | SIGINT/SIGTERM handling and bounded shutdown |
+| Package foundations | COMPLETE | 18 internal package directories |
+| Lint configuration | COMPLETE | `.golangci.yml`; golangci-lint v2.15.0 |
+| Toolchain documentation | COMPLETE | `docs/architecture/toolchain.md` |
+| Automated tests | COMPLETE | `go test -count=1 ./...` passed |
+| Static analysis | COMPLETE | `go vet ./...` and golangci-lint passed |
+| Build | COMPLETE | `go build ./...` passed |
+| Runtime verification | COMPLETE | Both HTTP endpoints returned HTTP 200 with request IDs |
+| Whitespace validation | COMPLETE | `git diff --check` passed |
 
-- Go module.
-- Application entry point.
-- Chi router.
-- Configuration loader.
-- Structured logging.
-- Health endpoints.
-- Graceful shutdown.
-- Unit tests.
+T01.2 scope notes:
+
+- Application logging uses the standard library `log/slog`; the separate logging package currently contains documentation only.
+- Readiness is an application-level placeholder. PostgreSQL and Python dependency checks belong to later integration work.
+- Graceful shutdown is implemented; a dedicated lifecycle test is not a T01.2 completion blocker.
+- The validation package and API response envelope are additional foundation code beyond the original minimal skeleton.
 
 ## 5. T01.3 — Python Computational Service Foundation
 

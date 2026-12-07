@@ -29,6 +29,8 @@ Its architecture is designed to support multiple independently configured instal
 
 ## 2. Core Capabilities
 
+The capabilities below describe the intended product scope. They are not claims that these functions are already implemented in the current development foundation.
+
 ### Energy Monitoring
 
 Monitor solar generation, battery state of charge, grid availability, generator output and facility demand.
@@ -111,24 +113,50 @@ Customer onboarding, PAYGo instalments and asset ownership transfer are reserved
 
 ```text
 gridmind-sabinus/
-│
+├── .editorconfig
+├── .env.example
+├── .gitignore
+├── .golangci.yml
 ├── AGENTS.md
 ├── CONTRIBUTING.md
 ├── README.md
-├── projectplan.md
 ├── T01_codex_handoff.md
-│
+├── projectplan.md
+├── go.mod
+├── go.sum
 ├── cmd/
+│   └── api/
 ├── internal/
-├── services/
-├── api/
-├── contracts/
-├── db/
-├── config/
-├── static/
-├── tests/
-├── scripts/
+│   ├── api/
+│   ├── approvals/
+│   ├── assets/
+│   ├── audit/
+│   ├── auth/
+│   ├── config/
+│   ├── control/
+│   ├── dispatch/
+│   ├── events/
+│   ├── forecasting/
+│   ├── knowledge/
+│   ├── logging/
+│   ├── simulation/
+│   ├── sites/
+│   ├── storage/
+│   ├── telemetry/
+│   ├── users/
+│   └── validation/
 └── docs/
+    ├── adr/
+    ├── api/
+    ├── architecture/
+    ├── database/
+    ├── decisions/
+    ├── handover/
+    ├── limitations/
+    ├── modules/
+    ├── runbooks/
+    ├── status/
+    └── validation/
 ```
 
 The complete directory and implementation specifications are maintained in `projectplan.md`.

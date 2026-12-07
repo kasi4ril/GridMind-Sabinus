@@ -1,0 +1,37 @@
+/*
+ * GridMind-Sabinus Design Tokens
+ *
+ * Defines the application's shared visual values.
+ */
+
+:root {
+    /* Brand colours */
+    --color-brand-primary: #12304A;
+    --color-brand-secondary: #1677B8;
+    --color-brand-accent: #16A36A;
+
+    /* Energy status colours */
+    --color-energy-solar: #F4B942;
+    --color-energy-battery: #16A36A;
+    --color-energy-grid: #1677B8;
+
+    /* Interface colours */
+    --color-background: #F5F7FA;
+    --color-surface: #FFFFFF;
+    --color-border: #DCE3EA;
+    --color-text-primary: #172B3A;
+    --color-text-secondary: #647789;
+
+    /* Typography */
+    --font-family-base: Inter, Arial, sans-serif;
+
+    /* Layout */
+    --container-max-width: 1440px;
+    --sidebar-width: 260px;
+
+    /* Spacing */
+    --spacing-page: 24px;
+
+    /* Interface behaviour */
+    --transition-standard: 200ms ease-in-out;
+}
