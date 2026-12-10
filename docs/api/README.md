@@ -63,8 +63,8 @@ The fixture hashes and byte representation are specified in the
    supplied time basis and provenance when displaying observations.
 2. Open `GET /api/v1/stream` for the same site using the snapshot's
    `event_cursor` as `after`. On reconnect, `Last-Event-ID` takes
-   precedence. A reset-required event tells the client to fetch state
-   again. T02.4 specifies the event payload.
+   precedence. On stream reset, close the connection and obtain a fresh
+   state cursor. [SSE contract and replay guide](sse.md)
 3. Read the dispatch and safety states before showing a candidate.
    Power uses kW, stored or unserved energy uses kWh, and battery state of
    charge uses percent. Use UTC timestamps on the wire and the installation

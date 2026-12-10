@@ -181,8 +181,17 @@ def test_state_cursor_and_stream_reconnect_contract(
     stream = contract["paths"][f"{API}/stream"]["get"]
     assert {"$ref": "#/components/parameters/After"} in stream["parameters"]
     assert {"$ref": "#/components/parameters/LastEventId"} in stream["parameters"]
+    parameters = contract["components"]["parameters"]
+    for name in ("After", "LastEventId"):
+        # The handler must be able to recover malformed cursors after authorisation.
+        assert parameters[name]["schema"] == {"type": "string"}
     responses = contract["components"]["responses"]
-    assert set(responses["SiteEventStream"]["content"]) == {"text/event-stream"}
+    content = responses["SiteEventStream"]["content"]
+    assert set(content) == {"text/event-stream"}
+    assert content["text/event-stream"]["schema"] == {"type": "string"}
+    assert content["text/event-stream"]["x-sse-data-schema"] == {
+        "$ref": "#/components/schemas/SiteStreamMessage"
+    }
 
     state = {
         "site": {
@@ -202,6 +211,224 @@ def test_state_cursor_and_stream_reconnect_contract(
     validator = _schema(schema_registry, "SiteState")
     validator.validate(state)
     assert not validator.is_valid(state | {"event_cursor": None})
+
+
+@pytest.mark.parametrize(
+    "sequence", ["0", "1", "9007199254740993", "9223372036854775807"]
+)
+def test_state_replay_cursor_preserves_bigint(
+    schema_registry: Registry[Any], sequence: str
+) -> None:
+    """Snapshot cursors carry the full range of per-site sequences as text."""
+    _schema(schema_registry, "EventCursor").validate(f"{SITE_ID}:{sequence}")
+
+
+@pytest.mark.parametrize(
+    "cursor",
+    [
+        "5",
+        "unscoped:5",
+        f"{SITE_ID}:-1",
+        f"{SITE_ID}:00",
+        f"{SITE_ID}:1e3",
+        f"{SITE_ID}:92233720368547758070",
+        f"{SITE_ID}:1\n",
+    ],
+)
+def test_issued_replay_cursor_has_canonical_syntax(
+    schema_registry: Registry[Any], cursor: str
+) -> None:
+    """The state endpoint only issues a UUID followed by canonical decimal text."""
+    assert not _schema(schema_registry, "EventCursor").is_valid(cursor)
+
+
+@pytest.fixture(scope="module")
+def sse_examples(contract: dict[str, Any]) -> dict[str, str]:
+    """Read the actual stream examples from the public response contract."""
+    content = contract["components"]["responses"]["SiteEventStream"]["content"]
+    return {
+        name: example["value"]
+        for name, example in content["text/event-stream"]["examples"].items()
+    }
+
+
+def _decode_example_frame(frame: str) -> tuple[dict[str, str], dict[str, Any]]:
+    """Join SSE data lines so the examples can be checked as decoded JSON."""
+    assert frame.endswith("\n\n")
+    fields: dict[str, str] = {}
+    data: list[str] = []
+    for line in frame.removesuffix("\n\n").splitlines():
+        name, value = line.split(": ", 1)
+        if name == "data":
+            data.append(value)
+        else:
+            assert name not in fields
+            fields[name] = value
+    return fields, json.loads("\n".join(data))
+
+
+@pytest.fixture(scope="module")
+def site_event(sse_examples: dict[str, str]) -> dict[str, Any]:
+    """Supply a valid durable event as the basis for payload and rejection cases."""
+    return _decode_example_frame(sse_examples["replayedStep"])[1]
+
+
+def test_sse_examples_preserve_cursor_and_frame_reset(
+    schema_registry: Registry[Any], sse_examples: dict[str, str]
+) -> None:
+    """A durable frame has a matching ID and the final reset consumes no sequence."""
+    validator = _schema(schema_registry, "SiteStreamMessage")
+    fields, event = _decode_example_frame(sse_examples["replayedStep"])
+    validator.validate(event)
+    assert fields == {
+        "id": f"{event['site_id']}:{event['event_seq']}",
+        "event": event["event_type"],
+    }
+    _schema(schema_registry, "EventCursor").validate(fields["id"])
+
+    fields, reset = _decode_example_frame(sse_examples["resetRequired"])
+    validator.validate(reset)
+    assert fields == {"event": "stream.reset_required"}
+    assert reset["event_type"] == fields["event"]
+    assert reset["site_id"] == event["site_id"]
+    assert reset["reason"] == "CURSOR_EXPIRED"
+    validator.validate(reset | {"reason": "INVALID_CURSOR"})
+    assert not validator.is_valid(reset | {"event_seq": event["event_seq"]})
+    assert not validator.is_valid(reset | {"event_cursor": f"{SITE_ID}:0"})
+
+
+@pytest.mark.parametrize(
+    ("event_type", "aggregate_type", "payload", "permissions"),
+    [
+        (
+            "simulation.run.updated",
+            "SIMULATION_RUN",
+            {"status": "PAUSED"},
+            {"simulation:read"},
+        ),
+        (
+            "simulation.step.completed",
+            "SIMULATION_RUN",
+            {"step_index": 0, "telemetry_snapshot_id": SITE_ID},
+            {"simulation:read"},
+        ),
+        (
+            "telemetry.snapshot.created",
+            "TELEMETRY_SNAPSHOT",
+            {"quality_status": "GOOD", "synthetic": True},
+            {"telemetry:read"},
+        ),
+        (
+            "forecast.run.completed",
+            "FORECAST_RUN",
+            {"input_snapshot_id": SITE_ID},
+            {"telemetry:read", "simulation:read"},
+        ),
+        (
+            "dispatch.plan.created",
+            "DISPATCH_PLAN",
+            {"plan_status": "CANDIDATE", "safety_status": "NOT_CHECKED"},
+            {"dispatch:read"},
+        ),
+        (
+            "dispatch.plan.updated",
+            "DISPATCH_PLAN",
+            {"plan_status": "VALIDATED", "safety_status": "PASSED"},
+            {"dispatch:read"},
+        ),
+        (
+            "approval.pending",
+            "APPROVAL",
+            {"dispatch_plan_id": SITE_ID, "status": "PENDING"},
+            {"approval:read"},
+        ),
+        (
+            "approval.updated",
+            "APPROVAL",
+            {"dispatch_plan_id": SITE_ID, "status": "APPROVED"},
+            {"approval:read"},
+        ),
+        (
+            "alarm.created",
+            "ALARM",
+            {"code": "GRID_OUTAGE", "severity": "WARNING"},
+            {"telemetry:read", "simulation:read"},
+        ),
+    ],
+)
+def test_event_types_require_matching_payload_and_resource_permissions(
+    contract: dict[str, Any],
+    schema_registry: Registry[Any],
+    site_event: dict[str, Any],
+    event_type: str,
+    aggregate_type: str,
+    payload: dict[str, Any],
+    permissions: set[str],
+) -> None:
+    """Each event uses its own resource type, compact values and permission codes."""
+    event = site_event | {
+        "event_type": event_type,
+        "aggregate_type": aggregate_type,
+        "payload": payload,
+    }
+    validator = _schema(schema_registry, "SiteEvent")
+    validator.validate(event)
+    assert not validator.is_valid(event | {"aggregate_type": "SITE"})
+    assert not validator.is_valid(event | {"payload": {}})
+    assert not validator.is_valid(event | {"payload": payload | {"details": "extra"}})
+
+    branches = contract["components"]["schemas"]["SiteEvent"]["oneOf"]
+    (branch,) = (
+        branch
+        for branch in branches
+        if Draft202012Validator(branch["properties"]["event_type"]).is_valid(event_type)
+    )
+    assert set(branch["x-required-permissions"]) == permissions
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        pytest.param({"event_type": "simulation.unknown"}, id="unknown-event-type"),
+        pytest.param({"schema_version": 2}, id="unknown-payload-version"),
+        pytest.param({"event_seq": 1}, id="number-can-lose-precision"),
+        pytest.param({"event_seq": "0"}, id="zero-is-only-a-cursor"),
+        pytest.param({"event_seq": "01"}, id="canonical-decimal"),
+        pytest.param({"event_seq": "1\n"}, id="newline-in-sequence"),
+        pytest.param({"occurred_at": "2026-01-15T09:15:00+01:00"}, id="utc-time"),
+        pytest.param({"trace_id": "client-trace"}, id="go-issued-trace-id"),
+    ],
+)
+def test_durable_event_envelope_rejects_invalid_fields(
+    schema_registry: Registry[Any], site_event: dict[str, Any], override: dict[str, Any]
+) -> None:
+    """Validate the version, sequence and clock rules of an outbox event."""
+    assert not _schema(schema_registry, "SiteStreamMessage").is_valid(
+        site_event | override
+    )
+
+
+@pytest.mark.parametrize(
+    ("event_type", "status"),
+    [
+        ("approval.pending", "APPROVED"),
+        ("approval.updated", "PENDING"),
+        ("approval.updated", "REVALIDATED"),
+    ],
+)
+def test_approval_event_only_reports_the_matching_persisted_state(
+    schema_registry: Registry[Any],
+    site_event: dict[str, Any],
+    event_type: str,
+    status: str,
+) -> None:
+    """The approval stream uses the same lifecycle as the REST approval model."""
+    event = site_event | {
+        "event_type": event_type,
+        "aggregate_type": "APPROVAL",
+        "payload": {"dispatch_plan_id": SITE_ID, "status": status},
+    }
+    assert not _schema(schema_registry, "SiteEvent").is_valid(event)
 
 
 @pytest.mark.parametrize(

@@ -778,10 +778,11 @@ paths:
       tags: [Events]
       summary: Subscribe to site changes
       description: >-
-        Start with the cursor from the state response. On reconnect Last-Event-ID takes
-        precedence over after. An invalid or expired cursor results in
-        stream.reset_required and a fresh state fetch. Go authorises the site and
-        filters each replay by the caller's permissions.
+        Start with the event_cursor from the selected site's state response. A
+        present Last-Event-ID header takes precedence over after. After site
+        authorisation, an invalid, missing or expired cursor results in a
+        stream.reset_required frame and stream closure. Go filters every replay
+        batch by the caller's current site and event permissions.
       x-required-permissions: ["telemetry:read", "simulation:read"]
       parameters:
         - $ref: "#/components/parameters/QuerySiteId"
@@ -1190,18 +1191,24 @@ components:
       schema:
         type: integer
         minimum: 1
+    # Keep candidate cursors as text so Go can authorise the request and
+    # issue a reset frame for invalid cursor input.
     After:
       name: after
       in: query
-      description: "Initial replay cursor from the site snapshot."
+      description: >-
+        Initial replay cursor from the site snapshot. Go validates its EventCursor
+        syntax and replay range when Last-Event-ID is absent.
       schema:
-        $ref: "#/components/schemas/EventCursor"
+        type: string
     LastEventId:
       name: Last-Event-ID
       in: header
-      description: "Reconnect cursor supplied by the SSE client. This header takes precedence over after."
+      description: >-
+        Reconnect cursor supplied by the SSE client. When present it takes
+        precedence over after, including when it is empty or invalid.
       schema:
-        $ref: "#/components/schemas/EventCursor"
+        type: string
     CollectionSlug:
       name: collection_slug
       in: query
@@ -1440,14 +1447,57 @@ components:
                   data:
                     $ref: "#/components/schemas/DispatchPlanPage"
     SiteEventStream:
-      description: "A UTF-8 Server-Sent Events stream scoped to the selected site."
+      description: >-
+        A UTF-8 Server-Sent Events stream for one authorised site. Each durable
+        frame uses the site-scoped cursor as its id and the envelope's event_type
+        as its event name. A reset has no id and ends the stream. Periodic SSE
+        comments keep idle connections alive.
       headers:
         X-Request-ID:
           $ref: "#/components/headers/RequestId"
       content:
         text/event-stream:
+          # The HTTP body is SSE text. The extension describes the decoded data
+          # from a single named frame so the public schema can validate it.
           schema:
             type: string
+          x-sse-data-schema:
+            $ref: "#/components/schemas/SiteStreamMessage"
+          examples:
+            replayedStep:
+              summary: Replayed simulation step with a sequence above the JavaScript safe integer range
+              value: |+
+                id: 00000000-0000-4000-8000-000000000001:9007199254740993
+                event: simulation.step.completed
+                data: {
+                data:   "event_seq": "9007199254740993",
+                data:   "event_id": "00000000-0000-4000-8000-000000000002",
+                data:   "event_type": "simulation.step.completed",
+                data:   "site_id": "00000000-0000-4000-8000-000000000001",
+                data:   "simulation_run_id": "00000000-0000-4000-8000-000000000003",
+                data:   "aggregate_type": "SIMULATION_RUN",
+                data:   "aggregate_id": "00000000-0000-4000-8000-000000000003",
+                data:   "occurred_at": "2026-01-15T08:15:00Z",
+                data:   "recorded_at": "2026-01-15T08:00:03Z",
+                data:   "schema_version": 1,
+                data:   "payload": {
+                data:     "step_index": 1,
+                data:     "telemetry_snapshot_id": "00000000-0000-4000-8000-000000000004"
+                data:   },
+                data:   "trace_id": "00000000-0000-4000-8000-000000000005"
+                data: }
+
+            resetRequired:
+              summary: Expired cursor requires a fresh state snapshot
+              value: |+
+                event: stream.reset_required
+                data: {
+                data:   "event_type": "stream.reset_required",
+                data:   "site_id": "00000000-0000-4000-8000-000000000001",
+                data:   "schema_version": 1,
+                data:   "reason": "CURSOR_EXPIRED"
+                data: }
+
     ApprovalPage:
       description: "A page of recorded approval requests and their states."
       headers:
@@ -1680,8 +1730,202 @@ components:
       description: Opaque continuation token. Null marks the end of the authorised result set.
     EventCursor:
       type: string
-      minLength: 1
-      description: Opaque site-scoped replay cursor. Preserve the text when opening or resuming the stream.
+      pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:(0|[1-9][0-9]{0,18})$"
+      not: { pattern: "[^0-9a-f:-]" }
+      description: >-
+        Site-scoped cursor in the form <site_id>:<event_seq> with a lowercase UUID
+        and a canonical decimal sequence from 0 through 9223372036854775807.
+        Sequence zero is the initial position for a site with no committed events.
+        Preserve the text for replay. Go checks the integer range and site binding.
+    EventDecimal:
+      type: string
+      pattern: "^[1-9][0-9]{0,18}$"
+      not: { pattern: "[^0-9]" }
+      description: >-
+        Positive signed BIGINT value as a canonical decimal string. Go checks the
+        upper bound of 9223372036854775807. Text preserves the full range in browsers.
+    EventPayloadVersion:
+      type: integer
+      const: 1
+      description: Version of the JSON payload for the selected event type.
+    SiteStreamMessage:
+      description: Decoded JSON from a named SSE frame.
+      oneOf:
+        - $ref: "#/components/schemas/SiteEvent"
+        - $ref: "#/components/schemas/StreamResetRequired"
+    SiteEvent:
+      type: object
+      additionalProperties: false
+      description: >-
+        One committed outbox event. The site and sequence form the SSE id. Use the
+        sequence to order events within a site and the event_id to identify duplicates.
+      required:
+        [
+          event_seq,
+          event_id,
+          event_type,
+          site_id,
+          aggregate_type,
+          aggregate_id,
+          occurred_at,
+          recorded_at,
+          schema_version,
+          payload,
+          trace_id,
+        ]
+      properties:
+        event_seq: { $ref: "#/components/schemas/EventDecimal" }
+        event_id: { $ref: "#/components/schemas/Uuid" }
+        event_type:
+          type: string
+          description: Controlled event name used in the SSE event field.
+        site_id: { $ref: "#/components/schemas/Uuid" }
+        simulation_run_id: { $ref: "#/components/schemas/Uuid" }
+        aggregate_type:
+          type: string
+          description: Kind of Go-owned resource changed by the event.
+        aggregate_id: { $ref: "#/components/schemas/Uuid" }
+        aggregate_version:
+          $ref: "#/components/schemas/EventDecimal"
+          description: Resource version when the aggregate provides one.
+        occurred_at:
+          $ref: "#/components/schemas/UtcDateTime"
+          description: Event time on the simulation or business clock used by the producer.
+        recorded_at:
+          $ref: "#/components/schemas/UtcDateTime"
+          description: Database-recorded UTC time.
+        schema_version: { $ref: "#/components/schemas/EventPayloadVersion" }
+        payload:
+          type: object
+          description: Compact, event-specific reference or summary for the authorised caller.
+        trace_id:
+          $ref: "#/components/schemas/Uuid"
+          description: Go-issued trace UUID associated with the state change.
+        idempotency_key:
+          $ref: "#/components/schemas/Uuid"
+          description: Opaque Go-issued idempotency record reference when safe to publish.
+      # Check resource permissions in addition to stream-route authorisation.
+      oneOf:
+        - x-required-permissions: ["simulation:read"]
+          properties:
+            event_type: { const: simulation.run.updated }
+            aggregate_type: { const: SIMULATION_RUN }
+            payload: { $ref: "#/components/schemas/SimulationRunEventPayload" }
+        - x-required-permissions: ["simulation:read"]
+          properties:
+            event_type: { const: simulation.step.completed }
+            aggregate_type: { const: SIMULATION_RUN }
+            payload: { $ref: "#/components/schemas/SimulationStepEventPayload" }
+        - x-required-permissions: ["telemetry:read"]
+          properties:
+            event_type: { const: telemetry.snapshot.created }
+            aggregate_type: { const: TELEMETRY_SNAPSHOT }
+            payload:
+              { $ref: "#/components/schemas/TelemetrySnapshotEventPayload" }
+        - x-required-permissions: ["telemetry:read", "simulation:read"]
+          properties:
+            event_type: { const: forecast.run.completed }
+            aggregate_type: { const: FORECAST_RUN }
+            payload: { $ref: "#/components/schemas/ForecastRunEventPayload" }
+        - x-required-permissions: ["dispatch:read"]
+          properties:
+            event_type: { enum: [dispatch.plan.created, dispatch.plan.updated] }
+            aggregate_type: { const: DISPATCH_PLAN }
+            payload: { $ref: "#/components/schemas/DispatchPlanEventPayload" }
+        - x-required-permissions: ["approval:read"]
+          properties:
+            event_type: { const: approval.pending }
+            aggregate_type: { const: APPROVAL }
+            payload:
+              $ref: "#/components/schemas/ApprovalEventPayload"
+              properties:
+                status: { const: PENDING }
+        - x-required-permissions: ["approval:read"]
+          properties:
+            event_type: { const: approval.updated }
+            aggregate_type: { const: APPROVAL }
+            payload:
+              $ref: "#/components/schemas/ApprovalEventPayload"
+              properties:
+                status: { not: { const: PENDING } }
+        - x-required-permissions: ["telemetry:read", "simulation:read"]
+          properties:
+            event_type: { const: alarm.created }
+            aggregate_type: { const: ALARM }
+            payload: { $ref: "#/components/schemas/AlarmEventPayload" }
+    SimulationRunEventPayload:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { $ref: "#/components/schemas/SimulationRunStatus" }
+    SimulationStepEventPayload:
+      type: object
+      additionalProperties: false
+      required: [step_index, telemetry_snapshot_id]
+      properties:
+        step_index:
+          type: integer
+          minimum: 0
+          description: Zero-based step index within the simulation run.
+        telemetry_snapshot_id: { $ref: "#/components/schemas/Uuid" }
+    TelemetrySnapshotEventPayload:
+      type: object
+      additionalProperties: false
+      required: [quality_status, synthetic]
+      properties:
+        quality_status: { $ref: "#/components/schemas/QualityStatus" }
+        synthetic:
+          type: boolean
+          description: True when the committed snapshot uses a synthetic input profile.
+    ForecastRunEventPayload:
+      type: object
+      additionalProperties: false
+      required: [input_snapshot_id]
+      properties:
+        input_snapshot_id: { $ref: "#/components/schemas/Uuid" }
+    DispatchPlanEventPayload:
+      type: object
+      additionalProperties: false
+      required: [plan_status, safety_status]
+      properties:
+        plan_status: { $ref: "#/components/schemas/DispatchPlanStatus" }
+        safety_status: { $ref: "#/components/schemas/DispatchSafetyStatus" }
+    ApprovalEventPayload:
+      type: object
+      additionalProperties: false
+      required: [dispatch_plan_id, status]
+      properties:
+        dispatch_plan_id: { $ref: "#/components/schemas/Uuid" }
+        status: { $ref: "#/components/schemas/ApprovalStatus" }
+    AlarmEventPayload:
+      type: object
+      additionalProperties: false
+      required: [code, severity]
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Z][A-Z0-9_]*$"
+          not: { pattern: "[^A-Z0-9_]" }
+          description: Stable Go-owned alarm code.
+        severity: { type: string, enum: [INFO, WARNING, CRITICAL] }
+    StreamResetRequired:
+      type: object
+      additionalProperties: false
+      description: >-
+        Final control message requiring the client to close the stream, fetch
+        current state and reconnect with that state's event_cursor.
+      required: [event_type, site_id, schema_version, reason]
+      properties:
+        event_type: { type: string, const: stream.reset_required }
+        site_id: { $ref: "#/components/schemas/Uuid" }
+        schema_version: { $ref: "#/components/schemas/EventPayloadVersion" }
+        reason:
+          type: string
+          enum: [INVALID_CURSOR, CURSOR_EXPIRED]
+          description: >-
+            INVALID_CURSOR covers a missing, malformed, wrong-site or future
+            position. CURSOR_EXPIRED identifies a position older than retained replay.
 
     SuccessResponse:
       type: object
@@ -2075,6 +2319,9 @@ components:
       properties:
         site_configuration_version_id: { $ref: "#/components/schemas/Uuid" }
         configuration_hash: { $ref: "#/components/schemas/Sha256" }
+    SimulationRunStatus:
+      type: string
+      enum: [CREATED, RUNNING, PAUSED, COMPLETED, FAILED, CANCELLED]
     SimulationRun:
       allOf:
         - $ref: "#/components/schemas/ConfigurationBinding"
@@ -2094,9 +2341,7 @@ components:
           properties:
             id: { $ref: "#/components/schemas/Uuid" }
             site_id: { $ref: "#/components/schemas/Uuid" }
-            status:
-              type: string
-              enum: [CREATED, RUNNING, PAUSED, COMPLETED, FAILED, CANCELLED]
+            status: { $ref: "#/components/schemas/SimulationRunStatus" }
             schema_version:
               type: string
               description: Installation schema version used for the pinned configuration.
@@ -2312,6 +2557,23 @@ components:
         expected_step_cost:
           type: [number, "null"]
           description: Expected operating cost for the interval in the plan's currency.
+    DispatchPlanStatus:
+      type: string
+      enum:
+        [
+          CANDIDATE,
+          VALIDATED,
+          PENDING_APPROVAL,
+          APPROVED,
+          REJECTED,
+          EXECUTED,
+          SUPERSEDED,
+          INFEASIBLE,
+        ]
+    DispatchSafetyStatus:
+      type: string
+      enum: [NOT_CHECKED, PASSED, FAILED]
+      description: Result of independent Go checks on the proposed schedule.
     DispatchPlan:
       description: Proposed simulation schedule with a separate Go safety validation result.
       allOf:
@@ -2348,23 +2610,8 @@ components:
             feasible:
               type: boolean
               description: Feasibility reported by the deterministic optimiser.
-            plan_status:
-              type: string
-              enum:
-                [
-                  CANDIDATE,
-                  VALIDATED,
-                  PENDING_APPROVAL,
-                  APPROVED,
-                  REJECTED,
-                  EXECUTED,
-                  SUPERSEDED,
-                  INFEASIBLE,
-                ]
-            safety_status:
-              type: string
-              enum: [NOT_CHECKED, PASSED, FAILED]
-              description: Result of independent Go checks on the proposed schedule.
+            plan_status: { $ref: "#/components/schemas/DispatchPlanStatus" }
+            safety_status: { $ref: "#/components/schemas/DispatchSafetyStatus" }
             objective_cost_breakdown:
               type: array
               description: Modelled objective components in the plan's currency when calculable.
@@ -2414,6 +2661,20 @@ components:
           type: string
           minLength: 1
           description: Optional decision rationale recorded in the audit history.
+    ApprovalStatus:
+      type: string
+      description: Persisted decision state. Revalidation is recorded in a separate audit event.
+      enum:
+        [
+          PENDING,
+          APPROVED,
+          REJECTED,
+          EXPIRED,
+          EXECUTED,
+          CANCELLED,
+          INVALIDATED,
+          EXECUTION_FAILED,
+        ]
     Approval:
       description: Human decision record for a simulated action bound to one plan, configuration and snapshot.
       allOf:
@@ -2458,20 +2719,7 @@ components:
                   type: [number, "null"]
                   minimum: 0
                   description: Critical energy unserved in kWh over the affected intervals.
-            status:
-              type: string
-              description: Persisted decision state. Revalidation is recorded in a separate audit event.
-              enum:
-                [
-                  PENDING,
-                  APPROVED,
-                  REJECTED,
-                  EXPIRED,
-                  EXECUTED,
-                  CANCELLED,
-                  INVALIDATED,
-                  EXECUTION_FAILED,
-                ]
+            status: { $ref: "#/components/schemas/ApprovalStatus" }
             requested_by: { $ref: "#/components/schemas/Uuid" }
             decided_by: { $ref: "#/components/schemas/Uuid" }
             requested_at: { $ref: "#/components/schemas/UtcDateTime" }
