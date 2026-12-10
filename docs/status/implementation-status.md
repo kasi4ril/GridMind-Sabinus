@@ -5,7 +5,7 @@
 **Primary application:** Hybrid Microgrid Monitoring and Optimisation
 **Document:** Implementation Status Register  
 **Version:** 1.0  
-**Latest accepted milestone:** T01 — Repository, Toolchain and CI Foundation
+**Latest locally accepted milestone:** T02 — Public and private contracts and code generation
 
 **Status:** COMPLETE
 
@@ -42,8 +42,8 @@ The order follows [projectplan.md §24.11](../../projectplan.md#2411-final-imple
 | T00-A | Installation-relative configuration model | COMPLETE |
 | T00-B | Synthetic Abuja reference profile | COMPLETE |
 | T01 | Repository, toolchain, local infrastructure, and CI | COMPLETE |
-| T02 | Public and private contracts and code generation | IN_PROGRESS |
-| T03 | Database provider, migrations, extensions, and typed queries | NOT_STARTED |
+| T02 | Public and private contracts and code generation | COMPLETE |
+| T03 | Database provider, migrations, extensions, and typed queries | READY |
 | T04 | Domain types, units, and configuration validation | NOT_STARTED |
 | T05 | Go application and site configuration service | NOT_STARTED |
 | T06 | Reproducible synthetic input generation | NOT_STARTED |
@@ -225,7 +225,7 @@ Actions and a checksum-pinned secret scanner.
 | T02.4 | SSE envelope and replay contract | COMPLETE |
 | T02.5 | Shared errors, timeouts and idempotency | COMPLETE |
 | T02.6 | Go code generation | COMPLETE |
-| T02.7 | Cross-language contract fixtures | READY |
+| T02.7 | Cross-language contract fixtures | COMPLETE |
 
 ### T02.1 Public API acceptance
 
@@ -336,6 +336,24 @@ Actions and a checksum-pinned secret scanner.
   history scan passed. Maintainer review and hosted CI are pending.
   The plan has 151 numbered implementation steps remaining, including
   T02.7 cross-language fixtures.
+
+### T02.7 Shared contract fixture acceptance
+
+- On 2026-12-10, implementation commit `87a59bcc8a73573e11d0ae5366815346b71b436f`
+  added 48 shared JSON cases across 21 schema targets. Go and Python both
+  accepted 22 cases and rejected 26. The cases cover installation and
+  draft validation, public API data, SSE data, and requests, responses and
+  HTTP errors for private compute.
+  [Shared fixture guide](../../contracts/fixtures/v1/README.md)
+- `make check-offline` passed both fixture suites, all 202 Python
+  contract tests, the generated Go API freshness check, application
+  tests and builds. The focused fixture suites also passed from a fresh
+  directory with spaces in its path. `go mod tidy -diff` was clean there.
+- Prettier, Git whitespace checks and the redacted Gitleaks 8.30.1
+  history scan passed. T02 is complete on the local implementation
+  branch. Maintainer review and hosted CI are pending. T03 starts with
+  managed PostgreSQL extension preflight. The plan has 150 numbered
+  implementation steps remaining.
 
 ## T24 release handover reminder
 
