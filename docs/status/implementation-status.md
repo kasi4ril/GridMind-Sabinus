@@ -223,8 +223,8 @@ Actions and a checksum-pinned secret scanner.
 | T02.2 | Installation schema and canonical serialisation | COMPLETE |
 | T02.3 | Private Python compute schemas | COMPLETE |
 | T02.4 | SSE envelope and replay contract | COMPLETE |
-| T02.5 | Shared errors, timeouts and idempotency | READY |
-| T02.6 | Go code generation | NOT_STARTED |
+| T02.5 | Shared errors, timeouts and idempotency | COMPLETE |
+| T02.6 | Go code generation | READY |
 | T02.7 | Cross-language contract fixtures | NOT_STARTED |
 
 ### T02.1 Public API acceptance
@@ -298,6 +298,23 @@ Actions and a checksum-pinned secret scanner.
   history scan passed. Maintainer review and hosted CI are pending.
   T03.8 supplies the outbox and cursor tables. T14 verifies transactional
   replay and site authorisation against PostgreSQL.
+
+### T02.5 Shared HTTP contract acceptance
+
+- On 2026-12-10, implementation commit `ba8634a0b94d2d8c0a95d386a7129d606e3c2b18`
+  bound public error codes to their HTTP responses and documented
+  request and workflow trace identifiers, scoped idempotency, and
+  deadline budgeting. Private compute uses UUID correlation headers
+  and a versioned error schema with explicit retry eligibility.
+  [API reliability guide](../api/reliability.md) · [Private HTTP transport](../../contracts/python-compute/v1/README.md#http-transport)
+- `make check-offline` passed formatting, lint, type checks, application
+  tests and builds, and all 154 contract tests. The 23 new cases cover
+  status and code pairing, idempotency key syntax, correlation IDs and
+  retryable private failures. The OpenAPI review verified the existing
+  operations, response references and probe responses.
+- Prettier, Git whitespace checks and the redacted Gitleaks 8.30.1
+  history scan passed. Maintainer review and hosted CI are pending.
+  T05.2, T12 and T14 implement and verify the runtime controls.
 
 ## T24 release handover reminder
 
