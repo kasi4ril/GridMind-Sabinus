@@ -1,4 +1,4 @@
-# GridMind-Sabinus engineering documentation
+# SabiGrid EMS engineering documentation
 
 ## Orientation
 

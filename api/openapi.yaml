@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: GridMind-Sabinus Public API
+  title: SabiGrid EMS Public API
   version: 1.0.0
   description: >-
     Go owns the site, simulation, dispatch and knowledge workflows described here.
@@ -1064,7 +1064,7 @@ paths:
       tags: [Knowledge]
       summary: List accessible knowledge collections
       description: >-
-        Returns the general engineering and GridMind project collections available to
+        Returns the general engineering and SabiGrid EMS project collections available to
         the caller.
       x-required-permissions: ["knowledge:read"]
       responses:
@@ -1371,7 +1371,7 @@ components:
     UserId:
       name: user_id
       in: path
-      description: "GridMind application user identifier."
+      description: "SabiGrid EMS application user identifier."
       required: true
       schema:
         $ref: "#/components/schemas/Uuid"

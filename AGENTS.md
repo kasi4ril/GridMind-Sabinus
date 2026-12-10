@@ -1,8 +1,8 @@
 # AGENTS.md
 
-# GridMind-Sabinus Engineering Constitution
+# SabiGrid EMS Engineering Constitution
 
-**Project:** GridMind-Sabinus  
+**Project:** SabiGrid EMS\
 **Document:** Repository-wide Engineering Instructions  
 **Status:** Active development standard  
 **Primary reference:** `projectplan.md`
@@ -11,7 +11,7 @@
 
 ## 1. Project Mission
 
-GridMind-Sabinus is a configurable, simulation-first, AI-assisted hybrid microgrid Energy Management System.
+SabiGrid EMS is a configurable, simulation-first, AI-assisted hybrid microgrid Energy Management System.
 
 Its initial purpose is to support administrators and energy operators in monitoring, understanding and optimising hybrid microgrid operations.
 
@@ -291,7 +291,7 @@ Never silently substitute missing engineering data with arbitrary values.
 
 ## 8. Installation Configuration
 
-GridMind must support multiple independently configurable installations.
+SabiGrid EMS must support multiple independently configurable installations.
 
 The installation configuration must be versioned.
 
@@ -536,7 +536,7 @@ All changes to approved architecture must include:
 
 ## 18. Final Engineering Principle
 
-GridMind-Sabinus must be built as a maintainable engineering system, not merely as a working demonstration.
+SabiGrid EMS must be built as a maintainable engineering system, not merely as a working demonstration.
 
 Every module must be understandable, independently testable, documented and traceable to an approved requirement.
 

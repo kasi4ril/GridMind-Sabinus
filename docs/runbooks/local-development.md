@@ -9,8 +9,8 @@ Engine with Compose v2. [Toolchain versions](../architecture/toolchain.md)
 Clone the repository if you need a checkout, then select the branch for your task.
 
 ```sh
-git clone https://github.com/kasi4ril/GridMind-Sabinus.git
-cd GridMind-Sabinus
+git clone https://github.com/kasi4ril/GridMind-Sabinus.git "SabiGrid EMS"
+cd "SabiGrid EMS"
 ```
 
 From the repository root, install the locked dependencies and verify the

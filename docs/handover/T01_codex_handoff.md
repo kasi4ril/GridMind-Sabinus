@@ -1,6 +1,6 @@
 # T01 Codex Handoff — Repository, Toolchain and CI
 
-**Project:** GridMind-Sabinus  
+**Project:** SabiGrid EMS\
 **Project plan:** `projectplan.md`, version 2.4-draft  
 **Task:** T01 only  
 **Status:** READY  
@@ -12,7 +12,7 @@
 T00-A and T00-B are closed. The canonical Abuja fixture is profile v1.1 (reference-integrity/documentation correction only; no engineering input values changed). The profile validation report records 23 passing cross-field checks plus JSON Schema validation for the profile and blank template.
 
 
-Build the repository and development foundation for GridMind-Sabinus exactly as defined by Sections 24.1–24.8 of `projectplan.md`. Deliver reproducible Go, Python and frontend toolchains; local extension-enabled PostgreSQL; canonical configuration fixtures; CI; contributor rules; and a first-afternoon engineer handover guide.
+Build the repository and development foundation for SabiGrid EMS exactly as defined by Sections 24.1–24.8 of `projectplan.md`. Deliver reproducible Go, Python and frontend toolchains; local extension-enabled PostgreSQL; canonical configuration fixtures; CI; contributor rules; and a first-afternoon engineer handover guide.
 
 This is a scaffolding and developer-experience task. It is not permission to implement the simulator, optimisation algorithms, RAG, forecasting, application workflows, final UI or production deployment.
 

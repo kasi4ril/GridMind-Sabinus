@@ -1,4 +1,4 @@
-// Command migrate inspects and applies GridMind's reviewed Goose SQL
+// Command migrate inspects and applies SabiGrid EMS's reviewed Goose SQL
 // migrations through a dedicated database connection.
 package main
 

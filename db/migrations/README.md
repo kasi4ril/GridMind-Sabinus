@@ -1,7 +1,7 @@
 # Application Migrations
 
 This directory holds the reviewed, versioned Goose SQL files for the
-GridMind application database. The first migration enables the required
+SabiGrid EMS application database. The first migration enables the required
 extensions, creates the five application schemas, and sets up the
 database role boundaries. The second migration adds application
 identity, installation revisions and operational workflow tables.

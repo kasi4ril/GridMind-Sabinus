@@ -1,6 +1,6 @@
 # Managed PostgreSQL Preflight
 
-T03.1 verifies that one managed PostgreSQL database can serve GridMind's
+T03.1 verifies that one managed PostgreSQL database can serve SabiGrid EMS's
 relational, telemetry and vector workloads. Provider selection stays open
 until a disposable database on the intended tier passes the checks below.
 [Provider go/no-go criteria](../../projectplan.md#1021-architecture-decision)
@@ -27,7 +27,7 @@ Documentation reviewed on 2026-12-10.
 - **Aiven for PostgreSQL** lists both extensions and documents
   `ApacheOnly` restrictions on Timescale License features. That edition
   lacks continuous aggregates and the automated retention policies required
-  for GridMind.
+  for SabiGrid EMS.
   [Aiven TimescaleDB](https://aiven.io/docs/products/postgresql/concepts/timescaledb) ·
   [Aiven extensions](https://aiven.io/docs/products/postgresql/reference/list-of-extensions) ·
   [TimescaleDB editions](https://www.tigerdata.com/docs/get-started/choose-your-path/timescaledb-editions)

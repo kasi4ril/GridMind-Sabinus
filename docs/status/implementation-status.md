@@ -1,6 +1,6 @@
-# GridMind-Sabinus — Implementation Status
+# SabiGrid EMS — Implementation Status
 
-**Project:** GridMind-Sabinus
+**Project:** SabiGrid EMS
 **Category:** Intelligent Energy Management Systems
 **Primary application:** Hybrid Microgrid Monitoring and Optimisation
 **Document:** Implementation Status Register  
@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-This document records the progress of GridMind-Sabinus development.
+This document records the progress of SabiGrid EMS development.
 
 Every task must have an identifiable status and supporting evidence.
 
@@ -554,6 +554,17 @@ checkpoint `bb366f2`. T03.8 remains the next implementation step.
   using a native `psql` runner. Fresh version 5 installation, upgrade from
   version 4, concurrent telemetry checks, and the relocated rollback probe
   also passed. Hosted CI and managed-provider verification remain pending.
+
+## Project name update
+
+On 2026-12-10 the project adopted **SabiGrid EMS** in the engineering
+documentation, HTML pages and API descriptions. The fixture manifest records
+`sha256` for the renamed Abuja decision record and `source_sha256` for the
+original import. [Fixture manifest](../validation/T01_FIXTURE_MANIFEST.json)
+
+`make check-offline` passed, including all six fixture checks, generated API
+verification, contract and asset tests, and builds. Local documentation links
+resolved. Both API titles and all three HTML pages use the new name.
 
 ## T24 release handover reminder
 

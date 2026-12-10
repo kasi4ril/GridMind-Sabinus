@@ -1,9 +1,9 @@
-# GridMind-Sabinus
+# SabiGrid EMS
 
 
 ### Intelligent, Predictive and Safety-Constrained Energy Management for Hybrid Microgrids
 
-**GridMind-Sabinus** is a configurable, simulation-first Energy Management System (EMS) designed to monitor, analyse and optimise hybrid microgrid operations.
+**SabiGrid EMS** is a configurable, simulation-first Energy Management System (EMS) designed to monitor, analyse and optimise hybrid microgrid operations.
 
 It combines deterministic energy optimisation, renewable generation forecasting, battery energy management, diesel generator coordination, operational safety supervision and Retrieval-Augmented Generation (RAG) to support informed energy management decisions.
 
@@ -15,7 +15,7 @@ It combines deterministic energy optimisation, renewable generation forecasting,
 
 ## 1. Project Overview
 
-GridMind-Sabinus is designed to support installations incorporating:
+SabiGrid EMS is designed to support installations incorporating:
 
 - Solar photovoltaic generation.
 - Lithium-ion battery energy storage.
@@ -79,7 +79,7 @@ The LLM and RAG subsystem do not have independent authority to execute energy di
 
 ## 4. Engineering Architecture Principles
 
-GridMind-Sabinus follows these principles:
+SabiGrid EMS follows these principles:
 
 1. Physical engineering constraints take precedence over economic optimisation.
 2. Deterministic calculations must not be delegated to LLM reasoning.
@@ -180,7 +180,7 @@ No production deployment, real equipment integration or field-validated performa
 
 ## 9. Engineering Philosophy
 
-GridMind-Sabinus is being developed as a maintainable engineering platform rather than merely an AI demonstration.
+SabiGrid EMS is being developed as a maintainable engineering platform rather than merely an AI demonstration.
 
 **Correctness before speed.**
 
@@ -192,7 +192,7 @@ GridMind-Sabinus is being developed as a maintainable engineering platform rathe
 
 ---
 
-- **Project:** GridMind-Sabinus
+- **Project:** SabiGrid EMS
 - **Category:** Intelligent Energy Management Systems
 - **Primary application:** Hybrid Microgrid Monitoring and Optimisation
 **Development approach:** Modular, test-driven and documentation-led engineering.

@@ -1,11 +1,11 @@
-# GridMind-Sabinus — First-Afternoon Engineer Guide
+# SabiGrid EMS — First-Afternoon Engineer Guide
 
 ## 1. Purpose
 
 This guide introduces the repository, development environment, and currently
 verified application foundation.
 
-GridMind-Sabinus is implemented incrementally. Planned capabilities must
+SabiGrid EMS is implemented incrementally. Planned capabilities must
 not be confused with implemented and verified functionality.
 
 ## 2. Authoritative project documents

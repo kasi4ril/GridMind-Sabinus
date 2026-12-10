@@ -1,7 +1,7 @@
 # Public API v1
 
 The [OpenAPI document](../../api/openapi.yaml) defines the public HTTP
-contract for GridMind-Sabinus. Go owns authorisation, installation
+contract for SabiGrid EMS. Go owns authorisation, installation
 configuration, simulation state, dispatch validation, approvals and
 knowledge workflow state. Private Python services supply bounded compute
 through versioned internal schemas. This milestone defines wire behaviour

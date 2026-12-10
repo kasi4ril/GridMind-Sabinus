@@ -1,10 +1,10 @@
-# GridMind-Sabinus — Master Project Plan
+# SabiGrid EMS — Master Project Plan
 
 **Document type:** Master Product, Engineering, UI/UX and Execution Specification  
 **Version:** 2.4-draft  
 **Status:** Version 2.4-draft is the current implementation baseline for the operator/admin simulation MVP. The installation-independent dynamic configuration architecture (T00-A) is approved, and the first Abuja synthetic commercial profile (T00-B) is approved for simulation only. Go remains the sole public application backend and owns business workflows, configuration authority, persistence, safety validation, approvals and dispatch state. Private Python services provide bounded forecasting/ML, RAG/LLM and SciPy MILP/MPC numerical compute. The Go stack is `net/http` + Chi v5 + OpenAPI 3.1 + pinned `oapi-codegen` + pgx/pgxpool + sqlc + Goose. PostgreSQL with TimescaleDB and pgvector is the approved database architecture, subject to provider compatibility preflight. The next task is T01 repository/toolchain/CI implementation; T00 is closed for the simulation baseline. The active Abuja simulation fixture is profile revision v1.1; its values are explicitly synthetic, not installed-equipment facts. This remains a simulation-only MVP, not a production or physical-control specification.
 **Last consistency review:** 2026-12-04; v2.4 finalises the Abuja synthetic fixture as profile revision v1.1, verifies the blank template and profile against JSON Schema, passes 23 cross-field checks, reconciles canonical repository paths and publishes a bounded T01 implementation-only handoff. The profile correction changes no approved engineering input values. Go must still recompute canonical hash/readiness and activate the immutable DB version at runtime. The old Lagos candidate is historical archive only. T01 is the next task.
-**Project:** GridMind-Sabinus — AI-Assisted Hybrid Microgrid Monitoring, Forecasting and Energy Management System  
+**Project:** SabiGrid EMS — AI-Assisted Hybrid Microgrid Monitoring, Forecasting and Energy Management System\
 **Initial product context:** Operator/admin monitoring and energy-management MVP; competition-specific requirements and evidence package are deferred  
 **Primary prototype location:** Abuja, Federal Capital Territory, Nigeria (generic synthetic demo site only; the application supports per-installation site profiles)  
 
@@ -12,7 +12,7 @@
 
 ## Document governance
 
-This document is the single working source of truth for GridMind-Sabinus. It consolidates the original product plan, engineering, RAG, database, UI/UX and 12-point design-review decisions. It defines an operator/admin MVP and records PAYGo as a future product phase.
+This document is the single working source of truth for SabiGrid EMS. It consolidates the original product plan, engineering, RAG, database, UI/UX and 12-point design-review decisions. It defines an operator/admin MVP and records PAYGo as a future product phase.
 
 ### Requirement status labels
 
@@ -58,7 +58,7 @@ A value marked as a design assumption must never be represented in the UI, repor
 
 ## 1.1 Product vision
 
-GridMind-Sabinus is a simulation-based, AI-assisted Energy Management System (EMS) for a commercial hybrid microgrid. Its initial product is for operators, engineers and administrators who need to monitor energy assets, inspect telemetry, review forecasts and dispatch recommendations, investigate alarms, manage technical knowledge and supervise simulated operating decisions. It combines a digital twin, demand and solar forecasting, deterministic rolling-horizon optimisation, an independent safety supervisor, human approval workflows and a retrieval-grounded Operations Copilot.
+SabiGrid EMS is a simulation-based, AI-assisted Energy Management System (EMS) for a commercial hybrid microgrid. Its initial product is for operators, engineers and administrators who need to monitor energy assets, inspect telemetry, review forecasts and dispatch recommendations, investigate alarms, manage technical knowledge and supervise simulated operating decisions. It combines a digital twin, demand and solar forecasting, deterministic rolling-horizon optimisation, an independent safety supervisor, human approval workflows and a retrieval-grounded Operations Copilot.
 
 The initial MVP is an operator/admin monitoring and energy-management application. Individual customer onboarding and Pay-As-You-Go (PAYGo) financing are future product phases, not MVP requirements.
 
@@ -68,7 +68,7 @@ The initial MVP is an operator/admin monitoring and energy-management applicatio
 
 Commercial facilities operating a mix of solar PV, battery storage, diesel generation and utility-grid supply face uncertainty in demand, renewable generation, grid availability and operating cost. Fixed rules can respond poorly to changing conditions or fail to consider future demand. Operators also need understandable explanations of dispatch decisions and access to reliable equipment and engineering documentation.
 
-GridMind-Sabinus will demonstrate an integrated approach to forecasting, cost-aware dispatch, critical-load prioritisation, safety validation and evidence-supported operator assistance.
+SabiGrid EMS will demonstrate an integrated approach to forecasting, cost-aware dispatch, critical-load prioritisation, safety validation and evidence-supported operator assistance.
 
 ## 1.3 Primary users
 
@@ -625,13 +625,13 @@ Evidence categories:
 - `TECHNICAL_RESEARCH`
 - `DESIGN_ASSUMPTION`
 
-Source precedence is question-dependent. Applicable law/regulatory requirements must not be overridden by project policy. Model-specific manufacturer documentation is the appropriate source for equipment-specific ratings and operating limits. Approved GridMind configuration determines what the simulation currently assumes. Research supports technical explanation but is not automatically an operating instruction.
+Source precedence is question-dependent. Applicable law/regulatory requirements must not be overridden by project policy. Model-specific manufacturer documentation is the appropriate source for equipment-specific ratings and operating limits. Approved SabiGrid EMS configuration determines what the simulation currently assumes. Research supports technical explanation but is not automatically an operating instruction.
 
 ## 9.8 Retrieval scope routing
 
 Supported scopes:
 - `GENERAL`: general engineering collection only.
-- `PROJECT`: GridMind project collection only.
+- `PROJECT`: SabiGrid EMS project collection only.
 - `BOTH`: both collections.
 
 Routing is performed by controlled backend logic. The LLM must not generate arbitrary SQL or bypass collection permissions.
@@ -639,7 +639,7 @@ Routing is performed by controlled backend logic. The LLM must not generate arbi
 ## 9.9 Answer generation and citation rules
 
 Every RAG answer must:
-- Distinguish general technical knowledge from GridMind-specific configuration.
+- Distinguish general technical knowledge from SabiGrid EMS-specific configuration.
 - Distinguish verified manufacturer data from design assumptions.
 - State when evidence is insufficient or conflicting.
 - Cite document title, version, section and page where available.
@@ -1114,7 +1114,7 @@ CREATE TABLE identity.user_roles (
 
 -- Seed only the two MVP identity roles. Knowledge review is a permission set.
 INSERT INTO identity.roles (role_code, description) VALUES
-    ('SYSTEM_ADMIN', 'Full administration of the GridMind MVP'),
+    ('SYSTEM_ADMIN', 'Full administration of the SabiGrid EMS MVP'),
     ('ENGINEER_OPERATOR', 'Monitoring and permitted operational workflows')
 ON CONFLICT (role_code) DO NOTHING;
 
@@ -1974,11 +1974,11 @@ The simulation label must remain visible on the Operations Control Room and in t
 
 ### Purpose
 
-Explain the problem, the GridMind approach, the engineering contribution and the verified results. Enable a judge to launch the live digital twin immediately.
+Explain the problem, the SabiGrid EMS approach, the engineering contribution and the verified results. Enable a judge to launch the live digital twin immediately.
 
 ### Required sections, in order
 
-1. **Navigation:** GridMind identity, Overview, Architecture, Performance, Documentation and Launch Dashboard.
+1. **Navigation:** SabiGrid EMS identity, Overview, Architecture, Performance, Documentation and Launch Dashboard.
 2. **Hero:** project name, concise value proposition, simulation disclaimer and primary CTA `Launch Live Digital Twin`.
 3. **Problem/solution:** Nigerian commercial hybrid-microgrid context and the problem addressed.
 4. **System architecture:** Telemetry/Digital Twin → Forecasting → MILP/MPC Optimiser → Safety Supervisor → Approval/Simulation Execution; parallel RAG/Copilot advisory path.
@@ -2003,7 +2003,7 @@ Provide an at-a-glance view of the simulated microgrid, show the current dispatc
 ### Desktop information hierarchy
 
 1. **Top bar and global status**
-   - GridMind logo/name.
+   - SabiGrid EMS logo/name.
    - Site ID, e.g. `ABJ-COMM-SIM-001` (synthetic simulation identifier).
    - Persistent `SIMULATION` label.
    - Simulation running/paused state.
@@ -2107,7 +2107,7 @@ Demonstrate and administer the RAG knowledge system with visibility into source 
 
 ### Required sections
 
-1. **Collection selector:** General Engineering Knowledge and GridMind Project Knowledge.
+1. **Collection selector:** General Engineering Knowledge and SabiGrid EMS Project Knowledge.
 2. **Document inventory:** title, source, category, manufacturer/model if applicable, version, status, date and collection.
 3. **Upload workflow:** file selection, allowed types/size, metadata, collection selection and upload progress.
 4. **Document lifecycle:** Uploaded → Validating → Processing → Awaiting Approval → Approved/Rejected → Active/Superseded/Archived.
@@ -2280,7 +2280,7 @@ Add these scripts to the root `package.json` (preserve any existing scripts and 
 The public application backend is Go. Python is limited to private AI/ML, knowledge-intelligence and numerical-compute services (including the approved SciPy solver). The frontend remains static HTML, Tailwind CSS and JavaScript.
 
 ```text
-gridmind-sabinus/
+SabiGrid EMS/
 ├── cmd/
 │   └── api/
 │       └── main.go
@@ -2479,7 +2479,7 @@ Every benchmark run must record:
 
 ## 17.1 Internal baseline comparison metrics
 
-Compare GridMind with the rule-based baseline under identical inputs and constraints.
+Compare SabiGrid EMS with the rule-based baseline under identical inputs and constraints.
 
 Required metrics:
 - Total operating cost (₦).
@@ -2712,7 +2712,7 @@ After T02/T03/T04 contracts and DB schema are stable, limited parallel work may 
 Every prompt should follow this pattern (fill exact IDs and filenames for the current step):
 
 ```text
-You are implementing GridMind-Sabinus according to projectplan.md.
+You are implementing SabiGrid EMS according to projectplan.md.
 Read the relevant requirements and architecture decisions before coding.
 
 TASK ID: [T00-A/T00-B or T01–T24 exact task ID; one task per prompt]
@@ -2819,7 +2819,7 @@ The corrected candidate files are `T00_reference_configuration_review.md`, `T00_
 
 ## 23.12 Installation-relative, dynamic site configuration (authoritative T00 design)
 
-**Decision:** GridMind must not hard-code one set of PV, battery, inverter, generator, grid, tariff or load values as universal installation parameters. All installation-dependent data is entered or selected per site through a guided, administrator-controlled configuration workflow. The Abuja synthetic commercial profile v1.0 is the approved initial simulation demo seed. The former Lagos v0.2 profile is retained as an optional historical archive only. It is not the global default and must never be silently applied to a newly created site.
+**Decision:** SabiGrid EMS must not hard-code one set of PV, battery, inverter, generator, grid, tariff or load values as universal installation parameters. All installation-dependent data is entered or selected per site through a guided, administrator-controlled configuration workflow. The Abuja synthetic commercial profile v1.0 is the approved initial simulation demo seed. The former Lagos v0.2 profile is retained as an optional historical archive only. It is not the global default and must never be silently applied to a newly created site.
 
 ### 23.12.1 Product behaviour and scope
 
@@ -3012,7 +3012,7 @@ The owner authorised an Abuja synthetic baseline using engineering judgement on 
 
 ## 23.13 Approved Abuja synthetic installation profile v1.1
 
-**Owner decision:** On 2026-12-04 the owner instructed GridMind to prepare the initial demo installation for Abuja using engineering judgement and explicitly directed that subsequent work move to implementation. This section records T00-B approval for the initial simulation only.
+**Owner decision:** On 2026-12-04 the owner instructed SabiGrid EMS to prepare the initial demo installation for Abuja using engineering judgement and explicitly directed that subsequent work move to implementation. This section records T00-B approval for the initial simulation only.
 
 ### 23.13.1 Site identity and profile files
 
@@ -3061,7 +3061,7 @@ The weekday facility curve has 24 hourly mean-power samples, 35 kW overnight min
 | Office/general plug loads | P4 | No | 20 | 11.38 | Curtailable/deferrable |
 | Non-essential pumps/discretionary loads | P4 | No | 11 | 6.26 | Curtailable/deferrable |
 
-The 40/60 coincident-peak split belongs only to this synthetic Abuja profile. It is not a GridMind-wide default. Weekend critical demand is scaled to 95% and non-critical demand to 62% of the weekday curve. The simulator repeats each hourly mean across four 15-minute steps before applying seeded noise; this preserves each hourly base-energy total before stochastic variation.
+The 40/60 coincident-peak split belongs only to this synthetic Abuja profile. It is not a SabiGrid EMS-wide default. Weekend critical demand is scaled to 95% and non-critical demand to 62% of the weekday curve. The simulator repeats each hourly mean across four 15-minute steps before applying seeded noise; this preserves each hourly base-energy total before stochastic variation.
 
 ### 23.13.4 Abuja synthetic PV and grid profiles
 
@@ -3261,7 +3261,7 @@ def update_battery_energy(
 
 ## 24.3 Mandatory engineering documentation and engineer handover standard
 
-The repository must enable an engineer with no previous GridMind context to understand the system, run it, test it and locate the relevant module without consulting the original author. The following documents are required; they are implementation deliverables, not optional polish.
+The repository must enable an engineer with no previous SabiGrid EMS context to understand the system, run it, test it and locate the relevant module without consulting the original author. The following documents are required; they are implementation deliverables, not optional polish.
 
 | File | Required contents | Created/maintained by |
 |---|---|---|
@@ -3635,7 +3635,7 @@ Implement in this exact order:
 
 ### Objective
 
-Create a clean, reproducible monorepo foundation for the approved GridMind-Sabinus architecture. Establish the Go application backend skeleton, private Python compute-service skeleton, frontend toolchain, extension-enabled local PostgreSQL environment, repository documentation, Makefile commands and CI. Import the approved installation schema, blank template and Abuja synthetic fixture into canonical repository paths. Do not implement simulation, forecasting, optimisation, RAG behaviour, authentication business workflows, operational APIs or database migrations in T01.
+Create a clean, reproducible monorepo foundation for the approved SabiGrid EMS architecture. Establish the Go application backend skeleton, private Python compute-service skeleton, frontend toolchain, extension-enabled local PostgreSQL environment, repository documentation, Makefile commands and CI. Import the approved installation schema, blank template and Abuja synthetic fixture into canonical repository paths. Do not implement simulation, forecasting, optimisation, RAG behaviour, authentication business workflows, operational APIs or database migrations in T01.
 
 ### Exact T01 sub-task order and outputs
 
@@ -3704,7 +3704,7 @@ Stop and report a blocker if the chosen local database image cannot provide both
 Codex must converge on this structure. It may create subpackages where complexity warrants it, but must preserve the responsibility boundaries described above.
 
 ```text
-gridmind-sabinus/
+SabiGrid EMS/
 ├── AGENTS.md
 ├── README.md
 ├── CONTRIBUTING.md
@@ -3826,7 +3826,7 @@ CI must execute the non-destructive equivalents of format check, lint, contracts
 Every agent prompt must contain the following fields. A prompt lacking a task ID, boundaries, tests or acceptance gate is invalid.
 
 ```text
-PROJECT: GridMind-Sabinus
+PROJECT: SabiGrid EMS
 SOURCE OF TRUTH: projectplan.md (current committed version)
 AGENT RULES: AGENTS.md
 TASK ID: [exact READY T01–T24 task and sub-task; T00-A/T00-B are closed and must not be rerun as implementation tasks]

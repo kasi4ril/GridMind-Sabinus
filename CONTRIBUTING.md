@@ -1,8 +1,8 @@
 # CONTRIBUTING.md
 
-# GridMind-Sabinus Contribution and Development Guide
+# SabiGrid EMS Contribution and Development Guide
 
-**Project:** GridMind-Sabinus  
+**Project:** SabiGrid EMS\
 **Document:** Engineering Contribution Guide  
 **Status:** Active development standard  
 **Governing document:** `AGENTS.md`  
@@ -12,7 +12,7 @@
 
 ## 1. Purpose
 
-This document defines the procedures and engineering standards for contributing to GridMind-Sabinus.
+This document defines the procedures and engineering standards for contributing to SabiGrid EMS.
 
 It is intended for:
 
@@ -276,7 +276,7 @@ Update:
 - Architecture Decision Records where architecture changes.
 - `docs/status/` when implementation milestones change.
 
-Write documentation for an engineer who has never worked on GridMind before.
+Write documentation for an engineer who has never worked on SabiGrid EMS before.
 
 ## 13. Security Requirements
 

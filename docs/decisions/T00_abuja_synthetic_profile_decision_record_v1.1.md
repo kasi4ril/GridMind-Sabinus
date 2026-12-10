@@ -1,4 +1,4 @@
-# GridMind-Sabinus — Abuja Synthetic Installation Decision Record
+# SabiGrid EMS — Abuja Synthetic Installation Decision Record
 
 **Version:** 1.1 (documentation/reference-link correction)  
 **Decision date:** 2026-12-04  
@@ -18,7 +18,7 @@ The original v1.0 source is retained for audit history. Version 1.1 is the canon
 
 ## 1. Owner direction recorded
 
-The project owner asked GridMind to use engineering judgement to prepare the initial synthetic installation profile for Abuja, while retaining dynamic, installation-relative configuration. The owner also directed that the next project work be implementation rather than another round of design questions.
+The project owner asked SabiGrid EMS to use engineering judgement to prepare the initial synthetic installation profile for Abuja, while retaining dynamic, installation-relative configuration. The owner also directed that the next project work be implementation rather than another round of design questions.
 
 Accordingly, this record approves the configuration model and the specific Abuja synthetic baseline for the simulation MVP. It does **not** certify any physical installation, manufacturer limit, utility connection, tariff, fuel quote, protection setting, or field performance.
 

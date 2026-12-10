@@ -13,7 +13,7 @@ type HealthResponse struct {
 }
 
 // healthHandler returns the HTTP handler used to verify
-// whether the GridMind API process is responding.
+// whether the SabiGrid EMS API process is responding.
 //
 // This endpoint checks application availability only.
 // It does not yet verify database or Python service readiness.

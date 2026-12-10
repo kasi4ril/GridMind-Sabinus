@@ -9,7 +9,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
-// NewRouter creates and configures the HTTP router for GridMind-Sabinus.
+// NewRouter creates and configures the HTTP router for SabiGrid EMS.
 //
 // It registers middleware for request identification, request logging,
 // and panic recovery.
