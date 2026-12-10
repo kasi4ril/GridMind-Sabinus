@@ -200,6 +200,8 @@ verification output are documented in
 | `make dev-up`, `make dev-down` | Start and stop the local PostgreSQL service. |
 | `make dev-reset` | Delete the local database volume. Requires `GRIDMIND_CONFIRM_RESET=gridmind-sabinus` and a local Unix Docker socket. |
 | `make db-check`, `make test-integration` | Check connectivity, PostgreSQL version, TimescaleDB, and pgvector. |
+| `make db-status`, `make db-migrate` | Inspect and apply reviewed Goose migrations. |
+| `make test-migrations` | Exercise the migration lifecycle in a disposable database. |
 | `make validate-configs` | Validate canonical fixture hashes, installation JSON Schema, profile references, and engineering invariants. |
 | `make contracts-check` | Check OpenAPI, installation hashes and shared Go and Python contract fixtures. See the [API guide](docs/api/README.md). |
 | `make generate`, `make generate-check` | Generate or verify the pinned Go API source. |
@@ -208,14 +210,15 @@ verification output are documented in
 | `make build` | Build the Go binary, Python wheel, and compiled frontend CSS. |
 | `make check-offline`, `make check` | Run formatting, generation, lint, tests and builds. `make check` also queries the running local database. |
 
-T03 adds SQL generation and the Goose commands `make db-status` and `make db-migrate`.
+See the [database migration runbook](docs/runbooks/database-migrations.md)
+for connection setup and integration test instructions.
 Browser workflow tests under `make test-e2e` follow in T22.
 
 ## 8. Development Status
 
 The project is being implemented through controlled, testable development milestones.
 
-**Current milestone:** T02 — Public and private contracts and code generation.
+**Current milestone:** T03 — Database provider, migrations and typed queries.
 
 No production deployment, real equipment integration or field-validated performance claims are being made at this development stage.
 

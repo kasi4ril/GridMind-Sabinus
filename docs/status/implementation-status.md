@@ -43,7 +43,7 @@ The order follows [projectplan.md §24.11](../../projectplan.md#2411-final-imple
 | T00-B | Synthetic Abuja reference profile | COMPLETE |
 | T01 | Repository, toolchain, local infrastructure, and CI | COMPLETE |
 | T02 | Public and private contracts and code generation | COMPLETE |
-| T03 | Database provider, migrations, extensions, and typed queries | READY |
+| T03 | Database provider, migrations, extensions, and typed queries | IN_PROGRESS |
 | T04 | Domain types, units, and configuration validation | NOT_STARTED |
 | T05 | Go application and site configuration service | NOT_STARTED |
 | T06 | Reproducible synthetic input generation | NOT_STARTED |
@@ -354,6 +354,175 @@ Actions and a checksum-pinned secret scanner.
   branch. Maintainer review and hosted CI are pending. T03 starts with
   managed PostgreSQL extension preflight. The plan has 150 numbered
   implementation steps remaining.
+
+## T03.1 Managed PostgreSQL preflight
+
+**Status:** DEFERRED for local development under the owner-approved
+sequencing exception. The intended managed service still requires its
+live acceptance checks.
+[T03 database decision](../decisions/T03-local-database-deferral.md)
+
+- On 2026-12-10, documented Tiger Cloud Standard on AWS with the
+  Performance plan as the first trial candidate. Provider selection is
+  open pending evidence from an actual service.
+  [Provider comparison and acceptance checks](../database/managed-provider-preflight.md)
+- Added a `psql` probe with an explicit database-name guard, shared extension
+  assertions and transactional rollback. It exercises a hypertable write,
+  continuous aggregate creation, refresh and retention policy registration,
+  cosine search and IVFFlat index creation.
+  [Provider probe](../../infra/postgres/provider-preflight.sql)
+- The probe passed on a disposable local PostgreSQL 18.7 database with
+  TimescaleDB 2.32.2 and pgvector 0.8.1 as a non-superuser migration login.
+  TimescaleDB and pgvector were installed in separate schemas. The test
+  verified rollback of the schema and both job registrations. Wrong,
+  empty and omitted database names and missing extensions all failed as
+  expected. A `NOLOGIN` role was rejected as a background job owner.
+- In a separate committed fixture on the disposable local database, workers
+  completed both policies. The refresh produced the expected 3 kW hourly
+  average. Retention removed the expired chunk and preserved two recent
+  samples.
+- The isolated driver checks passed against PostgreSQL 18.7 with
+  hostname-verified TLS and separate migration, Go and Python logins.
+  Goose 3.30.2 applied, recorded and rolled back its fixture. pgxpool
+  5.13.0 verified a bound write and denied runtime DDL. Psycopg 3.3.10
+  returned the expected nearest vector and was denied operational reads
+  and writes. The checks rejected a wrong database, mismatched logins and
+  excessive grants. Cleanup succeeded after normal use and after a
+  migration failed partway through setup.
+  [Driver check instructions](../database/managed-provider-preflight.md#run-the-driver-checks)
+- `make check-offline` passed including 202 Python contract tests, Go
+  contracts and unit tests, Python service and tooling tests, frontend
+  asset tests, and both application builds.
+- Runbook formatting, local links and Git whitespace checks passed.
+  Redacted Gitleaks 8.30.1 scans found zero leaks in the branch history
+  and changed files.
+- Managed extension enablement, scheduled policy execution, network and
+  connection limits, runtime grants and driver compatibility, storage
+  behaviour, and PITR restore require evidence from the intended tier.
+  The earlier PostgreSQL 17.12 container result remains the local T01
+  compatibility baseline.
+  [Local extension evidence](../database/local-extension-compatibility.md)
+
+## T03.2 Local database baseline and managed parity
+
+**Status:** DEFERRED for the managed parity comparison. The digest-pinned
+PostgreSQL 17.12, TimescaleDB 2.32.2 and pgvector 0.8.7 image is the
+temporary development and CI baseline. On 2026-12-10 the owner authorised
+proceeding with local implementation. Record the exact provider differences
+when T03.1 closes.
+[T03 database decision](../decisions/T03-local-database-deferral.md)
+
+## T03.3 Goose migration foundation
+
+**Status:** COMPLETE locally on 2026-12-10. The plan has **149 of 164**
+numbered steps remaining, including the two deferred managed checks.
+
+- Pinned Goose 3.30.2 and pgx 5.13.0 for the migration command. Wired
+  `make db-status` and `make db-migrate` to the reviewed `db/migrations`
+  path and the dedicated migration connection setting.
+  [Migration runbook](../runbooks/database-migrations.md)
+- Verified PostgreSQL 17.12, TimescaleDB 2.32.2 and pgvector 0.8.7 in a
+  fresh private local cluster. The extension check, rollback preflight
+  and both Make commands passed. The built binary applied and reported
+  a fixture migration from a path containing spaces.
+- `make test-migrations` passed fresh apply and status, retry, concurrent
+  upgrade with a preserved synthetic row, and rollback after a failing
+  migration. The dedicated test database was clean after the test.
+- `make check-offline`, module tidy, workflow lint, runbook link and
+  formatting checks, Git whitespace checks and the redacted secret scan
+  passed. The PostgreSQL CI job is configured to run the migration
+  lifecycle on the pinned image. Hosted execution and maintainer review
+  remain pending.
+  [PostgreSQL CI job](../../.github/workflows/t01.yml)
+
+## T03.4 Application schemas, extensions and database roles
+
+**Status:** COMPLETE locally. **148 of 164** project steps remain,
+including the two deferred managed checks.
+
+- Goose created the five schemas, enabled TimescaleDB and pgvector,
+  and granted schema usage according to each named runtime role.
+  Database DDL and the migration ledger stay with the migration owner.
+  [Database foundation migration](../../db/migrations/00001_database_preflight.sql)
+- On local PostgreSQL 17.12, the migration passed on an empty database
+  and on a T01 database that retained its existing Go login. A dedicated
+  non-superuser migration login passed with the extensions preinstalled
+  and pgvector in a restricted schema. An elevated runtime role was
+  rejected, with extension and schema DDL rolled back.
+- Role tests verified allowed schema usage, denied shared DDL and
+  migration ledger access, and absent default table grants. The CI
+  workflow lint and Git whitespace checks passed. Hosted verification
+  remains pending.
+  [Database role tests](../../tests/database/role-boundaries.sql)
+
+## T03.5 Operational tables
+
+**COMPLETE locally.** **147 of 164** project steps and **47 steps** in
+the current run remain.
+
+- PostgreSQL rejected the initial unquoted `deferrable` column with
+  SQLSTATE `42601`. The failed transaction left the Goose ledger at
+  version 1. The revised migration uses `is_deferrable` in PostgreSQL
+  and preserves `deferrable` in the installation contract.
+  [Operational migration](../../db/migrations/00002_identity_ops_core.sql)
+- On PostgreSQL 17.12, fresh install, upgrade from version 1, repeat
+  apply and the role and operational integrity fixtures passed. The
+  fixtures exercised configuration hashes and immutability, site
+  isolation, runtime grants, critical load protection, dispatch and
+  approval bindings, and scoped request reservations. All fixture
+  writes rolled back.
+  [Operational integrity tests](../../tests/database/operational-integrity.sql)
+- Offline checks passed for the staged change before the SQL rename.
+  Workflow lint and Git whitespace checks passed after it. Hosted
+  execution and maintainer review remain pending.
+
+## T03.6 Telemetry storage and hourly rollups
+
+**COMPLETE locally.** **146 of 164** project steps and **46 steps**
+in the current run remain.
+
+- The initial upgrade applied version 3 and rolled back version 4 when
+  PostgreSQL rejected the aggregate's materialized-view comment. The
+  corrected `COMMENT ON VIEW` form applied successfully from version 2
+  through version 4.
+  [Hourly aggregate migration](../../db/migrations/00004_timescale_aggregates.sql)
+- The role and operational fixtures passed. The telemetry fixture
+  inserted five readings across multiple chunks and suppressed every
+  retry. Its raw storage and privilege assertions passed.
+- The initial fixture lookup matched the internal backing relation.
+  TimescaleDB 2.32.2 reports the job against the user-facing view. The
+  corrected lookup found the hourly policy with its 30-day window and
+  one-hour end offset and ran the job. The materialized readings matched
+  the expected average, minimum, maximum and count. Replays stayed
+  separate and the current hour remained out of the summary.
+  [Telemetry integrity fixture](../../tests/database/telemetry-integrity.sql)
+- Fresh install, version 2 upgrade, repeat apply, the schema regression
+  fixtures and workflow lint passed on the pinned local stack. Raw
+  retention is disabled. Hosted CI and managed validation remain pending.
+
+## T03.7 Knowledge catalogue, embeddings and retrieval
+
+**BLOCKED at the telemetry regression check.** **146 of 164** project
+steps and **46 steps** in the current run remain.
+
+- Goose applied the RAG schema from version 4 on the disposable
+  PostgreSQL 17.12 stack. The migration defines the two collection
+  seeds, embedding profiles, source documents and chunks, ingestion
+  jobs, append-only retrieval evidence and the approved retrieval
+  view. The knowledge integrity fixture is staged.
+  [RAG migration](../../db/migrations/00005_rag_schema.sql)
+- The role and operational checks passed. The telemetry regression
+  stopped at `CALL public.run_job(1000)` because the scheduled policy
+  was already materializing an overlapping window. The server log
+  confirms the competing refresh came from the scheduled worker.
+  Knowledge integrity checks and fresh installation at version 5 are
+  pending.
+  [Telemetry regression fixture](../../tests/database/telemetry-integrity.sql)
+- In the disposable fixture, pause the automatic policy after checking
+  its schedule, wait for any in-flight worker to finish, then run the
+  manual refresh and restore the schedule. Re-run both telemetry and
+  knowledge checks before T03.8.
+  [Knowledge integrity fixture](../../tests/database/knowledge-integrity.sql)
 
 ## T24 release handover reminder
 

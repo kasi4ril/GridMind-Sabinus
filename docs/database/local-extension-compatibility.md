@@ -33,4 +33,6 @@ fails if the connection fails or either extension is absent.
 | pgvector extension | `vector` 0.8.7 |
 | Hosted CI on 2026-12-10 | `make db-check` passed against a fresh container and volume. [PostgreSQL CI job](https://github.com/kasi4ril/GridMind-Sabinus/actions/runs/48512263227/job/149033231927) |
 
-T03 verifies the managed provider and documents any difference from local development.
+T03.2 uses this pin as the temporary development baseline. Compare it
+against the exact managed service versions once T03.1 has live evidence.
+[Deferred managed checks](../decisions/T03-local-database-deferral.md)
