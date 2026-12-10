@@ -25,4 +25,5 @@
 
 - Installation assumptions and managed database sequencing approvals. [Synthetic Abuja decision](decisions/T00_abuja_synthetic_profile_decision_record_v1.1.md) · [T03 local database decision](decisions/T03-local-database-deferral.md)
 - Canonical import checksums and synthetic profile verification. [Fixture manifest](validation/T01_FIXTURE_MANIFEST.json) · [Abuja validation report](validation/T00_abuja_profile_validation_v1.1.md)
+- Original T01 import bundle with the approved source files and manifest. [T01 source archive](validation/archive/gridmind_t01_canonical_fixtures.zip)
 - Original requirements for the repository and toolchain foundation. [T01 handoff](handover/T01_codex_handoff.md)

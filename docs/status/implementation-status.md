@@ -566,6 +566,22 @@ original import. [Fixture manifest](../validation/T01_FIXTURE_MANIFEST.json)
 verification, contract and asset tests, and builds. Local documentation links
 resolved. Both API titles and all three HTML pages use the new name.
 
+## Pull request #1 reconciliation
+
+The previous `main` tip `3bee657` matched the accepted T01 snapshot
+`3b309b4` plus the original import ZIP. The merge combines that history
+with checkpoint `40af629` and carries forward T03.7, the reorganised
+folders and the SabiGrid EMS display name.
+[Pull request #1](https://github.com/kasi4ril/GridMind-Sabinus/pull/1)
+
+The import ZIP was filed byte for byte with the validation evidence.
+The six archived files matched their original source digests.
+[T01 source archive](../validation/archive/gridmind_t01_canonical_fixtures.zip)
+
+`make check-offline` passed on the reconciled tree. Local database checks
+passed for a fresh version 5 install, upgrade from version 4, concurrent
+telemetry, role and knowledge integrity, and the provider rollback probe.
+
 ## T24 release handover reminder
 
 At release handover, remind the maintainer to replace the development
