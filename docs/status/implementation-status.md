@@ -224,8 +224,8 @@ Actions and a checksum-pinned secret scanner.
 | T02.3 | Private Python compute schemas | COMPLETE |
 | T02.4 | SSE envelope and replay contract | COMPLETE |
 | T02.5 | Shared errors, timeouts and idempotency | COMPLETE |
-| T02.6 | Go code generation | READY |
-| T02.7 | Cross-language contract fixtures | NOT_STARTED |
+| T02.6 | Go code generation | COMPLETE |
+| T02.7 | Cross-language contract fixtures | READY |
 
 ### T02.1 Public API acceptance
 
@@ -315,6 +315,27 @@ Actions and a checksum-pinned secret scanner.
 - Prettier, Git whitespace checks and the redacted Gitleaks 8.30.1
   history scan passed. Maintainer review and hosted CI are pending.
   T05.2, T12 and T14 implement and verify the runtime controls.
+
+### T02.6 Go code generation acceptance
+
+- On 2026-12-10, implementation commit `cd85bbc39e042f98dea216f107ffc934470db284`
+  pinned oapi-codegen v2.9.0, runtime v1.10.0 and nullable v1.2.0.
+  It generated the Go models and strict Chi adapter for all 40
+  OpenAPI operations. Distinct response component names resolve Go
+  name collisions. The installation documents bind as raw JSON for
+  validation against the approved schema and draft constraints.
+  [Go API generation guide](../api/README.md#generate-the-go-transport)
+- Regeneration from a fresh directory matched the committed artifact
+  byte for byte. The check rejected a deliberately stale copy.
+  `make check-offline` passed all 154 contract tests, the three new
+  Go transport tests, the existing application tests and the builds.
+  The Go tests exercised draft JSON, validation error details,
+  precision and nullability, and SSE flushing.
+  [Generated transport tests](../../internal/api/generated/contract_test.go)
+- Prettier, Git whitespace checks and the redacted Gitleaks 8.30.1
+  history scan passed. Maintainer review and hosted CI are pending.
+  The plan has 151 numbered implementation steps remaining, including
+  T02.7 cross-language fixtures.
 
 ## T24 release handover reminder
 
