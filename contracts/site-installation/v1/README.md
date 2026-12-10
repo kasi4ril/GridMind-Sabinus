@@ -46,10 +46,12 @@ object and produces the following bytes.
    notation for decimal exponents from -4 through 15. Outside that range,
    use lowercase `e` with a signed exponent of at least two digits.
    Reject non-finite values.
-4. Write compact UTF-8 with unpadded comma and colon separators, JSON
-   escapes for quotation marks, backslashes and control characters, and
-   literal Unicode for the other code points. Encode the object without
-   a BOM or trailing newline. Reject unpaired surrogates.
+4. Write compact UTF-8 with unpadded comma and colon separators. Use the short
+   JSON escapes for quotation marks, backslashes, backspace, form feed, line
+   feed, carriage return and tab. Use lowercase four-digit Unicode escapes
+   for other control characters in U+0000 through U+001F. Write the other
+   Unicode scalars literally, including forward slashes. Reject unpaired
+   surrogates. The first and last bytes are the object's braces.
 5. Hash those bytes with SHA-256 and render the digest as 64 lowercase
    hexadecimal characters.
 

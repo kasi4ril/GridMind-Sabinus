@@ -220,8 +220,8 @@ Actions and a checksum-pinned secret scanner.
 | Sub-task | Scope | Status |
 |---|---|---|
 | T02.1 | Public OpenAPI contract | COMPLETE |
-| T02.2 | Installation schema and canonical serialisation | READY |
-| T02.3 | Private Python compute schemas | NOT_STARTED |
+| T02.2 | Installation schema and canonical serialisation | COMPLETE |
+| T02.3 | Private Python compute schemas | READY |
 | T02.4 | SSE envelope and replay contract | NOT_STARTED |
 | T02.5 | Shared errors, timeouts and idempotency | NOT_STARTED |
 | T02.6 | Go code generation | NOT_STARTED |
@@ -242,6 +242,24 @@ Actions and a checksum-pinned secret scanner.
   the installation fixtures and passed 16 public contract tests using the
   pinned OpenAPI 3.1 validator. The tests cover draft metadata, retry keys,
   state cursors, approval states, and battery mode and quantity boundaries.
+
+### T02.2 Installation contract acceptance
+
+- On 2026-12-10, implementation commit `f3ca359a42e651893ac0930f96b4b3074678ffa3`
+  pinned the canonical JSON byte representation to the approved v1.0
+  installation schema. It started from T02.1 commit `f1738ab`, whose
+  three hosted CI jobs passed.
+  [T02.1 hosted run](https://github.com/kasi4ril/GridMind-Sabinus/actions/runs/48532015712)
+- The approved schema, YAML fixtures and T01 manifest matched their committed
+  versions. The blank template and Abuja preset validated and reproduced
+  their expected canonical byte lengths and SHA-256 digests. The latter
+  matches the owner-approved T00 fingerprint.
+- `make contracts-check` passed 37 tests, including 21 installation
+  and serialisation tests. `make check-offline` passed the Go, Python and
+  frontend checks and builds. The portable fixture index covers key and
+  array order, null values, Unicode, exact integer and float handling,
+  and rejection of ambiguous inputs.
+  [Installation contract and fixtures](../../contracts/site-installation/v1/README.md)
 
 ## T24 release handover reminder
 
