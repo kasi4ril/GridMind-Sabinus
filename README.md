@@ -7,7 +7,7 @@
 
 It combines deterministic energy optimisation, renewable generation forecasting, battery energy management, diesel generator coordination, operational safety supervision and Retrieval-Augmented Generation (RAG) to support informed energy management decisions.
 
-> **Development status:** Active development — T01 repository foundation.
+> **Development status:** T01 repository foundation accepted. T02 contracts are next.
 
 > **Initial operating environment:** Synthetic Abuja commercial microgrid. The initial profile is for simulation and engineering validation only. It does not represent a physically installed facility.
 
@@ -215,7 +215,7 @@ their dependency through a nonzero exit status.
 
 The project is being implemented through controlled, testable development milestones.
 
-**Current milestone:** T01 — Repository, tooling and CI foundation.
+**Next milestone:** T02 — Public and private contracts and code generation.
 
 No production deployment, real equipment integration or field-validated performance claims are being made at this development stage.
 

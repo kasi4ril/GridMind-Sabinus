@@ -31,6 +31,6 @@ fails if the connection fails or either extension is absent.
 | Database and PostgreSQL version | `gridmind`, PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg22.04+1) |
 | TimescaleDB extension | `timescaledb` 2.32.2 |
 | pgvector extension | `vector` 0.8.7 |
+| Hosted CI on 2026-12-10 | `make db-check` passed against a fresh container and volume. [PostgreSQL CI job](https://github.com/kasi4ril/GridMind-Sabinus/actions/runs/48512263227/job/149033231927) |
 
-Hosted CI runs the Make target against a fresh container and volume. T03
-verifies the managed provider and documents any difference from local development.
+T03 verifies the managed provider and documents any difference from local development.

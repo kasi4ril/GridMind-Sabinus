@@ -5,8 +5,9 @@
 **Primary application:** Hybrid Microgrid Monitoring and Optimisation
 **Document:** Implementation Status Register  
 **Version:** 1.0  
-**Current milestone:** T01 — Repository, Toolchain and CI Foundation  
-**Status:** BLOCKED
+**Latest accepted milestone:** T01 — Repository, Toolchain and CI Foundation
+
+**Status:** COMPLETE
 
 ---
 
@@ -40,8 +41,8 @@ The order follows [projectplan.md §24.11](../../projectplan.md#2411-final-imple
 |---|---|---|
 | T00-A | Installation-relative configuration model | COMPLETE |
 | T00-B | Synthetic Abuja reference profile | COMPLETE |
-| T01 | Repository, toolchain, local infrastructure, and CI | BLOCKED |
-| T02 | Public and private contracts and code generation | BLOCKED |
+| T01 | Repository, toolchain, local infrastructure, and CI | COMPLETE |
+| T02 | Public and private contracts and code generation | READY |
 | T03 | Database provider, migrations, extensions, and typed queries | NOT_STARTED |
 | T04 | Domain types, units, and configuration validation | NOT_STARTED |
 | T05 | Go application and site configuration service | NOT_STARTED |
@@ -191,7 +192,7 @@ nonzero and state the task that implements them.
 
 ## 9. T01.7 — Continuous Integration
 
-Status: BLOCKED on hosted CI
+Status: COMPLETE
 
 The [T01 workflow](../../.github/workflows/t01.yml) defines clean bootstrap,
 quality checks, deterministic CSS generation, PostgreSQL extension checks,
@@ -204,8 +205,15 @@ Actions and a checksum-pinned secret scanner.
   `PYTHON_COMPUTE_SERVICE_TOKEN` in `.env.example` at `e6e4fbb` was never
   used. `.gitleaksignore` records the exact finding fingerprint, scoped to
   that commit, file, rule, and line. The redacted history scan then passed.
-- Hosted CI evidence is pending integration and a GitHub Actions run. The
-  workflow exercises `make db-check` on a fresh runner.
+- The maintainer approved publishing T01 on `codex/t01-foundation` in the
+  project's GitHub repository. The candidate starts from the public `main`
+  commit `0c38c40`.
+- On 2026-12-10, GitHub Actions accepted T01 commit
+  `ff07ecd51066d41a0bcb9059730585b7afb5da46`. All three jobs passed. The
+  toolchain job confirmed clean bootstrap, quality checks, tests, builds and
+  byte-identical CSS. The PostgreSQL job ran the extension query against a
+  fresh database. The repository job passed hygiene and history scanning.
+  [Hosted CI run 48512263227](https://github.com/kasi4ril/GridMind-Sabinus/actions/runs/48512263227)
 
 ## T24 release handover reminder
 
