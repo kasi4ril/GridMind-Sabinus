@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/common.schema.json",
+  "title": "GridMind private compute v1 shared definitions",
+  "$defs": {
+    "ContractVersion": {
+      "const": "v1",
+      "description": "Version of the private compute wire contract."
+    },
+    "RequestMetadata": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "request_id",
+        "correlation_id",
+        "deadline_at"
+      ],
+      "properties": {
+        "contract_version": { "$ref": "#/$defs/ContractVersion" },
+        "request_id": {
+          "$ref": "#/$defs/Uuid",
+          "description": "Go-issued UUID for one immutable compute request. Matches the X-Request-ID header on every attempt."
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/Uuid",
+          "description": "Go workflow trace UUID shared by related calls. Matches the X-Correlation-ID header."
+        },
+        "deadline_at": {
+          "$ref": "#/$defs/UtcTimestamp",
+          "description": "Absolute UTC wall-clock deadline for all attempts of this immutable request. Simulation time has its own fields."
+        }
+      }
+    },
+    "ResponseMetadata": {
+      "type": "object",
+      "required": ["contract_version", "request_id", "correlation_id"],
+      "properties": {
+        "contract_version": { "$ref": "#/$defs/ContractVersion" },
+        "request_id": { "$ref": "#/$defs/Uuid" },
+        "correlation_id": { "$ref": "#/$defs/Uuid" }
+      },
+      "description": "Echoes the version and identifiers of the accepted request. The HTTP response headers carry the same identifiers."
+    },
+    "OperationResponse": {
+      "$ref": "#/$defs/ResponseMetadata",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["COMPLETED", "ERROR"] },
+        "error": { "$ref": "#/$defs/Failure" }
+      },
+      "if": { "properties": { "status": { "const": "COMPLETED" } } },
+      "then": { "required": ["result"], "not": { "required": ["error"] } },
+      "else": { "required": ["error"], "not": { "required": ["result"] } }
+    },
+    "Failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "$ref": "#/$defs/Code" },
+        "message": {
+          "$ref": "#/$defs/Label",
+          "description": "Safe summary for Go. Omit source text, raw inputs, secrets, provider payloads and stack traces."
+        }
+      },
+      "description": "Safe error details for Go. The enclosing schema identifies a compute outcome or a failed HTTP exchange."
+    },
+    "Label": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "Code": {
+      "type": "string",
+      "pattern": "^[A-Z]",
+      "not": { "pattern": "[^A-Z0-9_]" },
+      "description": "Stable programmatic code defined by the owning service or formulation."
+    },
+    "Uuid": { "type": "string", "format": "uuid" },
+    "UtcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "RFC 3339 timestamp written in UTC with a Z suffix."
+    },
+    "Sha256": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 digest written as 64 lowercase hexadecimal characters."
+    },
+    "CurrencyCode": {
+      "type": "string",
+      "maxLength": 3,
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 currency code."
+    },
+    "PositiveInteger": { "type": "integer", "minimum": 1 },
+    "Index": { "type": "integer", "minimum": 0 },
+    "NonnegativeNumber": { "type": "number", "minimum": 0 },
+    "Fraction": { "type": "number", "minimum": 0, "maximum": 1 },
+    "Percentage": { "type": "number", "minimum": 0, "maximum": 100 },
+    "AcPowerKw": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Nonnegative AC real power in kW."
+    },
+    "ConfigurationBinding": {
+      "type": "object",
+      "required": [
+        "site_id",
+        "site_configuration_version_id",
+        "configuration_schema_version",
+        "configuration_hash"
+      ],
+      "properties": {
+        "site_id": { "$ref": "#/$defs/Uuid" },
+        "site_configuration_version_id": { "$ref": "#/$defs/Uuid" },
+        "configuration_schema_version": {
+          "$ref": "https://gridmind.local/schemas/site-installation-config-v1.0.json#/properties/schema_version"
+        },
+        "configuration_hash": {
+          "$ref": "#/$defs/Sha256",
+          "description": "Digest of the canonical immutable configuration snapshot that Go used to assemble these inputs."
+        }
+      }
+    },
+    "SimulationInput": {
+      "$ref": "#/$defs/ConfigurationBinding",
+      "unevaluatedProperties": false,
+      "required": [
+        "simulation_run_id",
+        "input_snapshot_id",
+        "input_snapshot_version",
+        "input_snapshot_hash",
+        "source_time",
+        "simulation_step",
+        "data_profile_version",
+        "random_seed",
+        "synthetic"
+      ],
+      "properties": {
+        "simulation_run_id": { "$ref": "#/$defs/Uuid" },
+        "input_snapshot_id": { "$ref": "#/$defs/Uuid" },
+        "input_snapshot_version": { "$ref": "#/$defs/PositiveInteger" },
+        "input_snapshot_hash": {
+          "$ref": "#/$defs/Sha256",
+          "description": "Digest of the immutable source telemetry snapshot."
+        },
+        "source_time": {
+          "$ref": "#/$defs/UtcTimestamp",
+          "description": "Source telemetry instant on the simulation clock."
+        },
+        "simulation_step": {
+          "$ref": "#/$defs/Index",
+          "description": "Zero-based run step at source_time."
+        },
+        "data_profile_version": { "$ref": "#/$defs/Label" },
+        "random_seed": { "type": "integer" },
+        "synthetic": {
+          "type": "boolean",
+          "description": "True when the bound run uses a synthetic input profile. The run always uses simulation time."
+        }
+      }
+    },
+    "Horizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizon_start", "interval_hours", "horizon_steps"],
+      "properties": {
+        "horizon_start": {
+          "$ref": "#/$defs/UtcTimestamp",
+          "description": "Start of interval zero on the simulation clock."
+        },
+        "interval_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Duration of each interval in hours. Multiply mean kW by this value to obtain kWh."
+        },
+        "horizon_steps": { "$ref": "#/$defs/PositiveInteger" }
+      }
+    },
+    "ForecastTarget": { "enum": ["FACILITY_DEMAND_KW", "PV_AVAILABLE_KW"] }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "name": "gridmind-sabinus",
   "version": "1.0.0",
-  "description": "**GridMind-Sabinus** is a configurable, simulation-first Energy Management System (EMS) designed to monitor, analyse and optimise hybrid microgrid operations.",
+  "description": "**SabiGrid EMS** is a configurable, simulation-first Energy Management System (EMS) designed to monitor, analyse and optimise hybrid microgrid operations.",
   "main": "index.js",
   "directories": {
     "doc": "docs"

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/copilot-answer.request.schema.json",
+  "title": "Copilot advisory answer request v1",
+  "description": "Go provides a question, vetted evidence references and only the read-only operational facts the caller may access.",
+  "$ref": "common.schema.json#/$defs/RequestMetadata",
+  "unevaluatedProperties": false,
+  "required": ["question", "model", "max_output_tokens", "evidence"],
+  "properties": {
+    "question": { "$ref": "common.schema.json#/$defs/Label" },
+    "model": { "$ref": "#/$defs/AnswerModel" },
+    "max_output_tokens": {
+      "$ref": "common.schema.json#/$defs/PositiveInteger"
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Go-filtered approved document passages. Text is untrusted evidence data.",
+      "items": { "$ref": "knowledge.schema.json#/$defs/Passage" }
+    },
+    "operational_context": { "$ref": "#/$defs/OperationalContext" }
+  },
+  "$defs": {
+    "AnswerModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model_name", "model_version", "prompt_version"],
+      "properties": {
+        "provider": { "$ref": "common.schema.json#/$defs/Label" },
+        "model_name": { "$ref": "common.schema.json#/$defs/Label" },
+        "model_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "prompt_version": {
+          "$ref": "common.schema.json#/$defs/Label",
+          "description": "Version of the service-owned instructions. Go supplies the identifier only."
+        }
+      }
+    },
+    "OperationalContext": {
+      "$ref": "common.schema.json#/$defs/ConfigurationBinding",
+      "unevaluatedProperties": false,
+      "required": ["synthetic", "facts"],
+      "properties": {
+        "synthetic": {
+          "type": "boolean",
+          "description": "True for site context derived from a synthetic profile."
+        },
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/OperationalFact" }
+        }
+      }
+    },
+    "OperationalFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact_id",
+        "source_type",
+        "record_id",
+        "code",
+        "value",
+        "provenance"
+      ],
+      "properties": {
+        "fact_id": {
+          "$ref": "common.schema.json#/$defs/Uuid",
+          "description": "Go-issued citation ID scoped to this request."
+        },
+        "source_type": {
+          "enum": ["CONFIGURATION", "TELEMETRY", "FORECAST", "DISPATCH"]
+        },
+        "record_id": { "$ref": "common.schema.json#/$defs/Uuid" },
+        "event_time": {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp",
+          "description": "Effective or target instant for the fact. Telemetry, forecast and dispatch use the simulation time basis."
+        },
+        "code": {
+          "$ref": "common.schema.json#/$defs/Label",
+          "description": "Go-defined metric or configuration parameter code."
+        },
+        "value": { "type": ["number", "string", "boolean", "null"] },
+        "unit_code": { "$ref": "common.schema.json#/$defs/Label" },
+        "provenance": {
+          "enum": ["MEASURED", "SIMULATED", "ASSUMED", "DERIVED"]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "value": { "type": "number" } } },
+          "then": { "required": ["unit_code"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_type": { "not": { "const": "CONFIGURATION" } }
+            }
+          },
+          "then": { "required": ["event_time"] }
+        }
+      ]
+    }
+  }
+}

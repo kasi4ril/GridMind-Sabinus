@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/forecast-predict.response.schema.json",
+  "title": "Forecast prediction response v1",
+  "$ref": "common.schema.json#/$defs/OperationResponse",
+  "unevaluatedProperties": false,
+  "properties": {
+    "result": { "$ref": "#/$defs/Forecast" }
+  },
+  "$defs": {
+    "Forecast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "target_code", "model", "horizon", "points"],
+      "properties": {
+        "input": { "$ref": "common.schema.json#/$defs/SimulationInput" },
+        "target_code": { "$ref": "common.schema.json#/$defs/ForecastTarget" },
+        "model": {
+          "$ref": "forecast-predict.request.schema.json#/$defs/Model"
+        },
+        "horizon": { "$ref": "common.schema.json#/$defs/Horizon" },
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One result per requested horizon interval, in order.",
+          "items": { "$ref": "#/$defs/ForecastPoint" }
+        }
+      }
+    },
+    "ForecastPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_index", "forecast_time", "predicted_value_kw"],
+      "properties": {
+        "step_index": { "$ref": "common.schema.json#/$defs/Index" },
+        "forecast_time": {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp",
+          "description": "Start of the forecast interval on the simulation clock."
+        },
+        "predicted_value_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "uncertainty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lower_bound_kw", "upper_bound_kw"],
+          "description": "A model-provided prediction interval in kW. Omit if the model has no interval.",
+          "properties": {
+            "lower_bound_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+            "upper_bound_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+            "coverage_fraction": {
+              "$ref": "common.schema.json#/$defs/Fraction",
+              "description": "Nominal interval coverage on the 0 to 1 scale when reported by the model."
+            }
+          }
+        }
+      }
+    }
+  }
+}

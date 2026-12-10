@@ -1,0 +1,20 @@
+package: generated
+generate:
+  models: true
+  chi-server: true
+  strict-server: true
+compatibility:
+  # Retain the message and field details when intersecting the error schemas.
+  schema-merging-behavior: v3
+output-options:
+  # SSE message types are referenced by a media type extension.
+  skip-prune: true
+  # Optional nullable fields distinguish absence from explicit null.
+  nullable-type: true
+  # Named response bodies share one type with the strict server visitors.
+  generate-types-for-anonymous-schemas: true
+  # Use binary64 for engineering quantities declared as JSON numbers.
+  type-mapping:
+    number:
+      default:
+        type: float64

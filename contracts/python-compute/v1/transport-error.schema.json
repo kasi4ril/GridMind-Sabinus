@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/transport-error.schema.json",
+  "title": "Private compute HTTP error v1",
+  "description": "Sanitised response when the HTTP exchange yields no typed compute outcome. The code selects the HTTP status and eligibility for a bounded retry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "error"],
+  "properties": {
+    "contract_version": { "$ref": "common.schema.json#/$defs/ContractVersion" },
+    "error": {
+      "$ref": "common.schema.json#/$defs/Failure",
+      "properties": {
+        "code": {
+          "oneOf": [
+            {
+              "const": "INVALID_REQUEST",
+              "x-http-status": 400,
+              "description": "Malformed JSON, unsupported contract version or invalid request identifiers."
+            },
+            {
+              "const": "VALIDATION_ERROR",
+              "x-http-status": 400,
+              "description": "The request shape or compute inputs fail validation."
+            },
+            { "const": "UNAUTHENTICATED", "x-http-status": 401 },
+            { "const": "FORBIDDEN", "x-http-status": 403 },
+            {
+              "const": "REQUEST_ID_CONFLICT",
+              "x-http-status": 409,
+              "description": "The request ID is already bound to different immutable inputs."
+            },
+            { "const": "BODY_TOO_LARGE", "x-http-status": 413 },
+            { "const": "UNSUPPORTED_MEDIA_TYPE", "x-http-status": 415 },
+            {
+              "const": "RATE_LIMITED",
+              "x-http-status": 429,
+              "x-retryable": true
+            },
+            { "const": "INTERNAL_ERROR", "x-http-status": 500 },
+            {
+              "const": "SERVICE_UNAVAILABLE",
+              "x-http-status": 503,
+              "x-retryable": true
+            },
+            {
+              "const": "DEADLINE_EXCEEDED",
+              "x-http-status": 504,
+              "description": "The wall-clock operation deadline has elapsed."
+            }
+          ]
+        }
+      }
+    }
+  }
+}

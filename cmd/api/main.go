@@ -19,7 +19,7 @@ const (
 	shutdownTimeout = 10 * time.Second
 )
 
-// main is the entry point of the GridMind API application.
+// main is the entry point of the SabiGrid EMS API application.
 func main() {
 	logger := slog.New(
 		slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{

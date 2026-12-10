@@ -1,13 +1,13 @@
-# GridMind-Sabinus
+# SabiGrid EMS
 
 
 ### Intelligent, Predictive and Safety-Constrained Energy Management for Hybrid Microgrids
 
-**GridMind-Sabinus** is a configurable, simulation-first Energy Management System (EMS) designed to monitor, analyse and optimise hybrid microgrid operations.
+**SabiGrid EMS** is a configurable, simulation-first Energy Management System (EMS) designed to monitor, analyse and optimise hybrid microgrid operations.
 
 It combines deterministic energy optimisation, renewable generation forecasting, battery energy management, diesel generator coordination, operational safety supervision and Retrieval-Augmented Generation (RAG) to support informed energy management decisions.
 
-> **Development status:** T01 repository foundation accepted. T02 contracts are next.
+> **Development status** by milestone, with acceptance evidence and the next implementation gate. [Implementation status](docs/status/implementation-status.md)
 
 > **Initial operating environment:** Synthetic Abuja commercial microgrid. The initial profile is for simulation and engineering validation only. It does not represent a physically installed facility.
 
@@ -15,7 +15,7 @@ It combines deterministic energy optimisation, renewable generation forecasting,
 
 ## 1. Project Overview
 
-GridMind-Sabinus is designed to support installations incorporating:
+SabiGrid EMS is designed to support installations incorporating:
 
 - Solar photovoltaic generation.
 - Lithium-ion battery energy storage.
@@ -79,7 +79,7 @@ The LLM and RAG subsystem do not have independent authority to execute energy di
 
 ## 4. Engineering Architecture Principles
 
-GridMind-Sabinus follows these principles:
+SabiGrid EMS follows these principles:
 
 1. Physical engineering constraints take precedence over economic optimisation.
 2. Deterministic calculations must not be delegated to LLM reasoning.
@@ -111,55 +111,22 @@ Customer onboarding, PAYGo instalments and asset ownership transfer are reserved
 
 ## 6. Repository Structure
 
-```text
-gridmind-sabinus/
-├── .editorconfig
-├── .env.example
-├── .gitignore
-├── .golangci.yml
-├── AGENTS.md
-├── CONTRIBUTING.md
-├── README.md
-├── T01_codex_handoff.md
-├── projectplan.md
-├── go.mod
-├── go.sum
-├── cmd/
-│   └── api/
-├── internal/
-│   ├── api/
-│   ├── approvals/
-│   ├── assets/
-│   ├── audit/
-│   ├── auth/
-│   ├── config/
-│   ├── control/
-│   ├── dispatch/
-│   ├── events/
-│   ├── forecasting/
-│   ├── knowledge/
-│   ├── logging/
-│   ├── simulation/
-│   ├── sites/
-│   ├── storage/
-│   ├── telemetry/
-│   ├── users/
-│   └── validation/
-└── docs/
-    ├── adr/
-    ├── api/
-    ├── architecture/
-    ├── database/
-    ├── decisions/
-    ├── handover/
-    ├── limitations/
-    ├── modules/
-    ├── runbooks/
-    ├── status/
-    └── validation/
-```
+| Path | Contents |
+| --- | --- |
+| `cmd/`, `internal/` | Go API and migration entry points, application packages and generated Go API code |
+| `services/python-compute/` | Private Python service, dependencies and service tests |
+| `static/` | HTML pages, Tailwind CSS sources and JavaScript modules |
+| `api/`, `contracts/` | Public OpenAPI specification, versioned schemas and shared fixtures |
+| `config/`, `data/synthetic_profiles/` | Installation template, synthetic preset and time-series data |
+| `db/migrations/` | Reviewed Goose migrations |
+| `infra/postgres/` | Local PostgreSQL initialisation, extension checks and provider preflight |
+| `tests/contract/` | Go and Python contract validation |
+| `tests/integration/database/` | Database role, operational, telemetry and knowledge integrity fixtures |
+| `tests/frontend/`, `tests/tooling/` | Frontend asset checks and configuration-validator tests |
+| `scripts/` | Repository tooling |
+| `docs/` | Architecture, runbooks, handover, decisions and acceptance evidence |
 
-The complete directory and implementation specifications are maintained in `projectplan.md`.
+Find the guide or evidence for a particular task in the documentation index. [Documentation](docs/README.md)
 
 ## 7. Development Requirements
 
@@ -168,15 +135,14 @@ Before contributing, read:
 - [AGENTS.md](AGENTS.md) — Engineering constitution.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Development and contribution standards.
 - [projectplan.md](projectplan.md) — Master project specification.
-- [T01_codex_handoff.md](T01_codex_handoff.md) — Initial implementation instructions.
+- [First-afternoon engineer guide](docs/handover/first-afternoon-guide.md) — Repository orientation and development workflow.
 
 Do not introduce changes that violate approved architectural boundaries.
 
 ### Local quickstart
 
-Install Go, CPython and Node.js at the versions in `go.mod`, `.python-version`,
-and `.node-version`. You also need GNU Make and npm. Docker Engine and the
-Compose v2 plugin are required for the local PostgreSQL integration check.
+Install the pinned runtimes, GNU Make and npm, then run these commands from the
+repository root. [Local development runbook](docs/runbooks/local-development.md)
 
 ```sh
 make bootstrap
@@ -184,15 +150,8 @@ make check-offline
 ```
 
 Bootstrap installs the pinned dependencies and creates `.env` from
-`.env.example` if absent. It uses package registries or previously populated
-dependency caches. The offline checks run without an AI provider, Docker,
+`.env.example` if absent. The offline checks run without an AI provider, Docker
 or database credentials.
-
-Set the local database passwords in `.env` before running `make dev-up db-check`.
-On a machine where Docker requires interactive sudo, use
-`make GRIDMIND_DOCKER='sudo docker' dev-up db-check`. The local database and
-verification output are documented in
-[Local PostgreSQL Extension Verification](docs/database/local-extension-compatibility.md).
 
 | Command | Purpose |
 |---|---|
@@ -200,28 +159,28 @@ verification output are documented in
 | `make dev-up`, `make dev-down` | Start and stop the local PostgreSQL service. |
 | `make dev-reset` | Delete the local database volume. Requires `GRIDMIND_CONFIRM_RESET=gridmind-sabinus` and a local Unix Docker socket. |
 | `make db-check`, `make test-integration` | Check connectivity, PostgreSQL version, TimescaleDB, and pgvector. |
-| `make validate-configs`, `make contracts-check` | Validate canonical fixture hashes, installation JSON Schema, profile references, and engineering invariants. |
+| `make db-status`, `make db-migrate` | Inspect and apply reviewed Goose migrations. |
+| `make test-migrations` | Exercise the migration lifecycle in a disposable database. |
+| `make validate-configs` | Validate canonical fixture hashes, installation JSON Schema, profile references, and engineering invariants. |
+| `make contracts-check` | Check OpenAPI, installation hashes and shared Go and Python contract fixtures. See the [API guide](docs/api/README.md). |
+| `make generate`, `make generate-check` | Generate or verify the pinned Go API source. |
 | `make format`, `make format-check`, `make lint` | Format and check Go, Python, and frontend sources. |
 | `make test-unit` | Run Go, Python, fixture validator, and frontend asset tests. |
 | `make build` | Build the Go binary, Python wheel, and compiled frontend CSS. |
-| `make check-offline`, `make check` | Run the T01 checks. `make check` also queries the running local database. |
+| `make check-offline`, `make check` | Run formatting, generation, lint, tests and builds. `make check` also queries the running local database. |
 
-`make generate` becomes available with the generated API and query layers in
-T02 and T03. Goose commands `make db-status` and `make db-migrate` belong to T03.
-Browser workflow tests under `make test-e2e` belong to T22. These targets report
-their dependency through a nonzero exit status.
+Connection setup and database test commands are in the migration runbook. [Database migrations](docs/runbooks/database-migrations.md)
+Browser workflow tests under `make test-e2e` follow in T22.
 
 ## 8. Development Status
 
 The project is being implemented through controlled, testable development milestones.
 
-**Next milestone:** T02 — Public and private contracts and code generation.
-
 No production deployment, real equipment integration or field-validated performance claims are being made at this development stage.
 
 ## 9. Engineering Philosophy
 
-GridMind-Sabinus is being developed as a maintainable engineering platform rather than merely an AI demonstration.
+SabiGrid EMS is being developed as a maintainable engineering platform rather than merely an AI demonstration.
 
 **Correctness before speed.**
 
@@ -233,7 +192,7 @@ GridMind-Sabinus is being developed as a maintainable engineering platform rathe
 
 ---
 
-- **Project:** GridMind-Sabinus
+- **Project:** SabiGrid EMS
 - **Category:** Intelligent Energy Management Systems
 - **Primary application:** Hybrid Microgrid Monitoring and Optimisation
 **Development approach:** Modular, test-driven and documentation-led engineering.

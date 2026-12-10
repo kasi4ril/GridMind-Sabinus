@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/optimization-solve.request.schema.json",
+  "title": "MILP/MPC solve request v1",
+  "description": "Go supplies the validated, immutable simulation inputs for one solve. Asset and load-group arrays carry stable IDs so the solver never relies on array position for identity.",
+  "$ref": "common.schema.json#/$defs/RequestMetadata",
+  "unevaluatedProperties": false,
+  "required": [
+    "input",
+    "horizon",
+    "forecast_run_ids",
+    "assets",
+    "load_groups",
+    "intervals",
+    "economics",
+    "solver"
+  ],
+  "properties": {
+    "input": { "$ref": "common.schema.json#/$defs/SimulationInput" },
+    "horizon": { "$ref": "common.schema.json#/$defs/Horizon" },
+    "forecast_run_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/Uuid" },
+      "description": "Go-owned forecast runs used to assemble demand and PV across the intervals."
+    },
+    "assets": { "$ref": "#/$defs/Assets" },
+    "load_groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/LoadGroup" }
+    },
+    "intervals": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/Interval" },
+      "description": "One input record per horizon interval, ordered by step_index."
+    },
+    "economics": {
+      "description": "Null selects a technical run with no economic inputs. An economic run carries the configured rates and their provenance.",
+      "anyOf": [{ "$ref": "#/$defs/Economics" }, { "type": "null" }]
+    },
+    "solver": { "$ref": "#/$defs/SolverControls" }
+  },
+  "$defs": {
+    "AssetRef": {
+      "type": "object",
+      "required": ["asset_id"],
+      "properties": { "asset_id": { "$ref": "common.schema.json#/$defs/Uuid" } }
+    },
+    "LoadGroupRef": {
+      "type": "object",
+      "required": ["load_group_id"],
+      "properties": {
+        "load_group_id": { "$ref": "common.schema.json#/$defs/Uuid" }
+      }
+    },
+    "Assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pv", "grid", "generators", "batteries"],
+      "description": "An empty array means the run models no asset of that type. An unavailable asset can remain in the inputs with zero availability for affected intervals.",
+      "properties": {
+        "pv": { "type": "array", "items": { "$ref": "#/$defs/Pv" } },
+        "grid": { "type": "array", "items": { "$ref": "#/$defs/Grid" } },
+        "generators": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Generator" }
+        },
+        "batteries": { "type": "array", "items": { "$ref": "#/$defs/Battery" } }
+      }
+    },
+    "Pv": {
+      "$ref": "#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": ["max_output_kw"],
+      "properties": {
+        "max_output_kw": {
+          "$ref": "common.schema.json#/$defs/AcPowerKw",
+          "description": "Effective ceiling on AC PV real power at the inverter."
+        }
+      }
+    },
+    "Grid": {
+      "$ref": "#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": ["max_import_kw"],
+      "properties": {
+        "max_import_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" }
+      }
+    },
+    "Generator": {
+      "$ref": "#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": [
+        "min_output_kw",
+        "max_output_kw",
+        "initial_committed",
+        "initial_output_kw"
+      ],
+      "dependentRequired": {
+        "min_up_hours": ["initial_state_duration_hours"],
+        "min_down_hours": ["initial_state_duration_hours"],
+        "initial_fuel_l": ["fuel_curve"],
+        "min_fuel_reserve_l": ["initial_fuel_l"]
+      },
+      "properties": {
+        "min_output_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "max_output_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "initial_committed": { "type": "boolean" },
+        "initial_output_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "initial_state_duration_hours": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber",
+          "description": "Elapsed time in the current commitment state at the start of the horizon, in hours."
+        },
+        "min_up_hours": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "min_down_hours": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "ramp_up_kw_per_hour": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "ramp_down_kw_per_hour": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "initial_fuel_l": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "min_fuel_reserve_l": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "fuel_curve": { "$ref": "#/$defs/FuelCurve" }
+      },
+      "if": { "properties": { "initial_committed": { "const": false } } },
+      "then": { "properties": { "initial_output_kw": { "const": 0 } } }
+    },
+    "FuelCurve": {
+      "$ref": "#/$defs/EffectiveSource",
+      "unevaluatedProperties": false,
+      "required": ["points"],
+      "properties": {
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Fuel rate points in increasing AC electrical output order for the running generator.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["output_kw", "fuel_l_per_hour"],
+            "properties": {
+              "output_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+              "fuel_l_per_hour": {
+                "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Battery": {
+      "$ref": "#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": [
+        "nominal_energy_kwh",
+        "usable_energy_kwh",
+        "max_charge_kw",
+        "max_discharge_kw",
+        "charge_efficiency",
+        "discharge_efficiency",
+        "min_soc_pct",
+        "max_soc_pct",
+        "initial_soc_pct"
+      ],
+      "properties": {
+        "nominal_energy_kwh": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Nominal capacity in kWh. The stored energy state and SoC use this basis."
+        },
+        "usable_energy_kwh": {
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0,
+          "description": "Rated usable energy in kWh, or null when the installation has no such rating. Go supplies validated operating SoC bounds."
+        },
+        "max_charge_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "max_discharge_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "charge_efficiency": {
+          "$ref": "#/$defs/Efficiency",
+          "description": "AC-to-stored-energy efficiency per charge."
+        },
+        "discharge_efficiency": {
+          "$ref": "#/$defs/Efficiency",
+          "description": "Stored-energy-to-AC efficiency per discharge."
+        },
+        "min_soc_pct": {
+          "$ref": "common.schema.json#/$defs/Percentage",
+          "description": "Effective lower operating bound including the applicable reserve policy."
+        },
+        "max_soc_pct": { "$ref": "common.schema.json#/$defs/Percentage" },
+        "initial_soc_pct": { "$ref": "common.schema.json#/$defs/Percentage" }
+      }
+    },
+    "Efficiency": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "One-way efficiency as a fraction in (0, 1]."
+    },
+    "LoadGroup": {
+      "$ref": "#/$defs/LoadGroupRef",
+      "unevaluatedProperties": false,
+      "required": ["priority", "critical", "shed_allowed"],
+      "properties": {
+        "priority": {
+          "$ref": "https://gridmind.local/schemas/site-installation-config-v1.0.json#/$defs/loadGroup/properties/priority"
+        },
+        "critical": { "type": "boolean" },
+        "shed_allowed": { "type": "boolean" }
+      },
+      "if": { "properties": { "critical": { "const": true } } },
+      "then": { "properties": { "shed_allowed": { "const": false } } }
+    },
+    "StepBinding": {
+      "type": "object",
+      "required": ["step_index", "target_time"],
+      "properties": {
+        "step_index": { "$ref": "common.schema.json#/$defs/Index" },
+        "target_time": {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp",
+          "description": "Start of this horizon interval on the simulation clock."
+        }
+      }
+    },
+    "Interval": {
+      "$ref": "#/$defs/StepBinding",
+      "unevaluatedProperties": false,
+      "required": ["pv", "grid", "generators", "batteries", "load_groups"],
+      "properties": {
+        "pv": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/PvAvailability" }
+        },
+        "grid": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/GridAvailability" }
+        },
+        "generators": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/GeneratorAvailability" }
+        },
+        "batteries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/BatteryLimits" }
+        },
+        "load_groups": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LoadDemand" }
+        }
+      }
+    },
+    "PvAvailability": {
+      "$ref": "#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": ["available_kw"],
+      "properties": {
+        "available_kw": {
+          "$ref": "common.schema.json#/$defs/AcPowerKw",
+          "description": "AC PV power available before curtailment during this interval."
+        }
+      }
+    },
+    "GridAvailability": {
+      "$ref": "#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": ["available", "import_limit_kw"],
+      "properties": {
+        "available": { "type": "boolean" },
+        "import_limit_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" }
+      },
+      "if": { "properties": { "available": { "const": false } } },
+      "then": { "properties": { "import_limit_kw": { "const": 0 } } }
+    },
+    "GeneratorAvailability": {
+      "$ref": "#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": ["available"],
+      "properties": { "available": { "type": "boolean" } }
+    },
+    "BatteryLimits": {
+      "$ref": "#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": ["charge_limit_kw", "discharge_limit_kw"],
+      "description": "Effective interval limits from site availability, equipment and permitted operating modes.",
+      "properties": {
+        "charge_limit_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "discharge_limit_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" }
+      }
+    },
+    "LoadDemand": {
+      "$ref": "#/$defs/LoadGroupRef",
+      "unevaluatedProperties": false,
+      "required": ["demand_kw", "shed_limit_kw"],
+      "properties": {
+        "demand_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "shed_limit_kw": {
+          "$ref": "common.schema.json#/$defs/AcPowerKw",
+          "description": "Permitted reduction in demand. Go supplies zero for protected or non-sheddable groups."
+        }
+      }
+    },
+    "EffectiveSource": {
+      "type": "object",
+      "required": ["source_reference", "provenance_type", "effective_from"],
+      "properties": {
+        "source_reference": {
+          "$ref": "common.schema.json#/$defs/Label",
+          "description": "Reference to the versioned rate or equipment evidence in the pinned configuration."
+        },
+        "provenance_type": {
+          "$ref": "https://gridmind.local/schemas/site-installation-config-v1.0.json#/$defs/provenance/properties/provenance_type"
+        },
+        "effective_from": { "$ref": "common.schema.json#/$defs/UtcTimestamp" },
+        "effective_to": {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp",
+          "description": "Exclusive end of the UTC validity window. Omission represents an open end."
+        }
+      }
+    },
+    "Economics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency_code"],
+      "minProperties": 2,
+      "properties": {
+        "currency_code": { "$ref": "common.schema.json#/$defs/CurrencyCode" },
+        "grid_tariffs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/GridTariff" }
+        },
+        "fuel_prices": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/FuelPrice" }
+        },
+        "generator_costs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/GeneratorCost" }
+        },
+        "battery_degradation_costs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/BatteryCost" }
+        },
+        "load_interruption_costs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/InterruptionCost" }
+        }
+      }
+    },
+    "AssetRate": {
+      "allOf": [
+        { "$ref": "#/$defs/AssetRef" },
+        { "$ref": "#/$defs/EffectiveSource" }
+      ]
+    },
+    "GridTariff": {
+      "$ref": "#/$defs/AssetRate",
+      "unevaluatedProperties": false,
+      "required": ["rate_per_kwh"],
+      "properties": {
+        "rate_per_kwh": {
+          "type": "number",
+          "description": "Price per kWh of AC grid import in economics.currency_code."
+        }
+      }
+    },
+    "FuelPrice": {
+      "$ref": "#/$defs/AssetRate",
+      "unevaluatedProperties": false,
+      "required": ["rate_per_litre"],
+      "properties": {
+        "rate_per_litre": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        }
+      }
+    },
+    "GeneratorCost": {
+      "$ref": "#/$defs/AssetRate",
+      "unevaluatedProperties": false,
+      "anyOf": [
+        { "required": ["startup_cost"] },
+        { "required": ["shutdown_cost"] },
+        { "required": ["maintenance_cost_per_kwh"] }
+      ],
+      "properties": {
+        "startup_cost": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "shutdown_cost": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "maintenance_cost_per_kwh": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        }
+      },
+      "description": "Configured costs per start, per stop and per kWh of AC output, respectively, in economics.currency_code."
+    },
+    "BatteryCost": {
+      "$ref": "#/$defs/AssetRate",
+      "unevaluatedProperties": false,
+      "required": ["degradation_cost_per_kwh"],
+      "properties": {
+        "degradation_cost_per_kwh": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber",
+          "description": "Cycling proxy in economics.currency_code per kWh on the basis defined by the pinned formulation."
+        }
+      }
+    },
+    "InterruptionCost": {
+      "allOf": [
+        { "$ref": "#/$defs/LoadGroupRef" },
+        { "$ref": "#/$defs/EffectiveSource" }
+      ],
+      "unevaluatedProperties": false,
+      "required": ["interruption_cost_per_kwh"],
+      "properties": {
+        "interruption_cost_per_kwh": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber",
+          "description": "Interruption penalty in economics.currency_code per kWh of permitted non-critical shedding."
+        }
+      }
+    },
+    "SolverControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formulation_version",
+        "time_limit_seconds",
+        "acceptable_relative_gap"
+      ],
+      "properties": {
+        "formulation_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "time_limit_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Numerical runtime budget in seconds, bounded by Go policy and the wall-clock deadline."
+        },
+        "acceptable_relative_gap": {
+          "$ref": "common.schema.json#/$defs/Fraction",
+          "description": "Go-authorised relative optimality gap on the fractional scale. A value of 0.01 represents one percent."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/rag-ingest.response.schema.json",
+  "title": "RAG document ingestion response v1",
+  "$ref": "common.schema.json#/$defs/OperationResponse",
+  "unevaluatedProperties": false,
+  "properties": {
+    "result": { "$ref": "#/$defs/ExtractionReport" }
+  },
+  "$defs": {
+    "ExtractionReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ingestion_job_id",
+        "document",
+        "pipeline_version",
+        "embedding",
+        "extraction_status",
+        "issues"
+      ],
+      "properties": {
+        "ingestion_job_id": { "$ref": "common.schema.json#/$defs/Uuid" },
+        "document": { "$ref": "knowledge.schema.json#/$defs/DocumentRevision" },
+        "pipeline_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "embedding": {
+          "$ref": "knowledge.schema.json#/$defs/EmbeddingProfile"
+        },
+        "extraction_status": {
+          "enum": ["READY_FOR_REVIEW", "OCR_REQUIRED", "INCOMPLETE_EXTRACTION"]
+        },
+        "page_count": { "$ref": "common.schema.json#/$defs/PositiveInteger" },
+        "issues": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ExtractionIssue" }
+        },
+        "chunks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/StagedChunk" },
+          "description": "Manifest of unapproved chunks in the authorised RAG staging store."
+        }
+      },
+      "if": {
+        "properties": { "extraction_status": { "const": "READY_FOR_REVIEW" } }
+      },
+      "then": { "required": ["chunks"] },
+      "else": {
+        "not": { "required": ["chunks"] },
+        "properties": { "issues": { "minItems": 1 } }
+      }
+    },
+    "ExtractionIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "$ref": "common.schema.json#/$defs/Code" },
+        "message": {
+          "$ref": "common.schema.json#/$defs/Label",
+          "description": "Sanitised problem summary for document review."
+        },
+        "location": { "$ref": "knowledge.schema.json#/$defs/Location" }
+      }
+    },
+    "StagedChunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chunk_id",
+        "chunk_index",
+        "content_sha256",
+        "token_count",
+        "location"
+      ],
+      "properties": {
+        "chunk_id": { "$ref": "common.schema.json#/$defs/Uuid" },
+        "chunk_index": { "$ref": "common.schema.json#/$defs/Index" },
+        "content_sha256": { "$ref": "common.schema.json#/$defs/Sha256" },
+        "token_count": { "$ref": "common.schema.json#/$defs/PositiveInteger" },
+        "location": { "$ref": "knowledge.schema.json#/$defs/Location" }
+      }
+    }
+  }
+}

@@ -1,0 +1,750 @@
+{
+  "forecast-predict": {
+    "request": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000001",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "deadline_at": "2026-02-01T12:00:00Z",
+      "input": {
+        "site_id": "10000000-0000-4000-8000-000000000101",
+        "site_configuration_version_id": "10000000-0000-4000-8000-000000000102",
+        "configuration_schema_version": "1.0",
+        "configuration_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "simulation_run_id": "10000000-0000-4000-8000-000000000103",
+        "input_snapshot_id": "10000000-0000-4000-8000-000000000104",
+        "input_snapshot_version": 1,
+        "input_snapshot_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "source_time": "2026-01-15T08:00:00Z",
+        "simulation_step": 6,
+        "data_profile_version": "fixture-profile-v1",
+        "random_seed": 42,
+        "synthetic": true
+      },
+      "target_code": "FACILITY_DEMAND_KW",
+      "model": {
+        "model_name": "seasonal-naive",
+        "model_version": "fixture-model-v1",
+        "feature_version": "fixture-features-v1",
+        "data_version": "fixture-history-v1"
+      },
+      "horizon": {
+        "horizon_start": "2026-01-15T08:00:00Z",
+        "interval_hours": 0.25,
+        "horizon_steps": 2
+      },
+      "site_timezone": "Africa/Lagos",
+      "history": [
+        {
+          "observed_time": "2026-01-15T07:30:00Z",
+          "value_kw": 27
+        },
+        {
+          "observed_time": "2026-01-15T07:45:00Z",
+          "value_kw": 29
+        }
+      ]
+    },
+    "response": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000001",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "status": "COMPLETED",
+      "result": {
+        "input": {
+          "site_id": "10000000-0000-4000-8000-000000000101",
+          "site_configuration_version_id": "10000000-0000-4000-8000-000000000102",
+          "configuration_schema_version": "1.0",
+          "configuration_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "simulation_run_id": "10000000-0000-4000-8000-000000000103",
+          "input_snapshot_id": "10000000-0000-4000-8000-000000000104",
+          "input_snapshot_version": 1,
+          "input_snapshot_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "source_time": "2026-01-15T08:00:00Z",
+          "simulation_step": 6,
+          "data_profile_version": "fixture-profile-v1",
+          "random_seed": 42,
+          "synthetic": true
+        },
+        "target_code": "FACILITY_DEMAND_KW",
+        "model": {
+          "model_name": "seasonal-naive",
+          "model_version": "fixture-model-v1",
+          "feature_version": "fixture-features-v1",
+          "data_version": "fixture-history-v1"
+        },
+        "horizon": {
+          "horizon_start": "2026-01-15T08:00:00Z",
+          "interval_hours": 0.25,
+          "horizon_steps": 2
+        },
+        "points": [
+          {
+            "step_index": 0,
+            "forecast_time": "2026-01-15T08:00:00Z",
+            "predicted_value_kw": 30
+          },
+          {
+            "step_index": 1,
+            "forecast_time": "2026-01-15T08:15:00Z",
+            "predicted_value_kw": 32,
+            "uncertainty": {
+              "lower_bound_kw": 28,
+              "upper_bound_kw": 36,
+              "coverage_fraction": 0.9
+            }
+          }
+        ]
+      }
+    }
+  },
+  "optimization-solve": {
+    "request": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000002",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "deadline_at": "2026-02-01T12:00:00Z",
+      "input": {
+        "site_id": "10000000-0000-4000-8000-000000000101",
+        "site_configuration_version_id": "10000000-0000-4000-8000-000000000102",
+        "configuration_schema_version": "1.0",
+        "configuration_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "simulation_run_id": "10000000-0000-4000-8000-000000000103",
+        "input_snapshot_id": "10000000-0000-4000-8000-000000000104",
+        "input_snapshot_version": 1,
+        "input_snapshot_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "source_time": "2026-01-15T08:00:00Z",
+        "simulation_step": 6,
+        "data_profile_version": "fixture-profile-v1",
+        "random_seed": 42,
+        "synthetic": true
+      },
+      "horizon": {
+        "horizon_start": "2026-01-15T08:00:00Z",
+        "interval_hours": 0.25,
+        "horizon_steps": 2
+      },
+      "forecast_run_ids": [
+        "10000000-0000-4000-8000-000000000304",
+        "10000000-0000-4000-8000-000000000305"
+      ],
+      "assets": {
+        "pv": [
+          {
+            "asset_id": "10000000-0000-4000-8000-000000000201",
+            "max_output_kw": 20
+          }
+        ],
+        "grid": [
+          {
+            "asset_id": "10000000-0000-4000-8000-000000000202",
+            "max_import_kw": 25
+          }
+        ],
+        "generators": [
+          {
+            "asset_id": "10000000-0000-4000-8000-000000000203",
+            "min_output_kw": 10,
+            "max_output_kw": 25,
+            "initial_committed": false,
+            "initial_output_kw": 0,
+            "initial_state_duration_hours": 1,
+            "min_up_hours": 0.25,
+            "initial_fuel_l": 10,
+            "min_fuel_reserve_l": 2,
+            "fuel_curve": {
+              "source_reference": "fixture-fuel-curve-v1",
+              "provenance_type": "SYNTHETIC_ASSUMPTION",
+              "effective_from": "2026-01-01T00:00:00Z",
+              "effective_to": "2026-02-01T00:00:00Z",
+              "points": [
+                {
+                  "output_kw": 10,
+                  "fuel_l_per_hour": 3
+                },
+                {
+                  "output_kw": 20,
+                  "fuel_l_per_hour": 5
+                },
+                {
+                  "output_kw": 25,
+                  "fuel_l_per_hour": 6
+                }
+              ]
+            }
+          }
+        ],
+        "batteries": [
+          {
+            "asset_id": "10000000-0000-4000-8000-000000000204",
+            "nominal_energy_kwh": 50,
+            "usable_energy_kwh": null,
+            "max_charge_kw": 10,
+            "max_discharge_kw": 10,
+            "charge_efficiency": 0.9,
+            "discharge_efficiency": 0.9,
+            "min_soc_pct": 30,
+            "max_soc_pct": 90,
+            "initial_soc_pct": 60
+          }
+        ]
+      },
+      "load_groups": [
+        {
+          "load_group_id": "10000000-0000-4000-8000-000000000205",
+          "priority": "P1",
+          "critical": true,
+          "shed_allowed": false
+        },
+        {
+          "load_group_id": "10000000-0000-4000-8000-000000000206",
+          "priority": "P4",
+          "critical": false,
+          "shed_allowed": true
+        }
+      ],
+      "intervals": [
+        {
+          "step_index": 0,
+          "target_time": "2026-01-15T08:00:00Z",
+          "pv": [
+            {
+              "asset_id": "10000000-0000-4000-8000-000000000201",
+              "available_kw": 10
+            }
+          ],
+          "grid": [
+            {
+              "asset_id": "10000000-0000-4000-8000-000000000202",
+              "available": true,
+              "import_limit_kw": 25
+            }
+          ],
+          "generators": [
+            {
+              "asset_id": "10000000-0000-4000-8000-000000000203",
+              "available": true
+            }
+          ],
+          "batteries": [
+            {
+              "asset_id": "10000000-0000-4000-8000-000000000204",
+              "charge_limit_kw": 10,
+              "discharge_limit_kw": 10
+            }
+          ],
+          "load_groups": [
+            {
+              "load_group_id": "10000000-0000-4000-8000-000000000205",
+              "demand_kw": 20,
+              "shed_limit_kw": 0
+            },
+            {
+              "load_group_id": "10000000-0000-4000-8000-000000000206",
+              "demand_kw": 10,
+              "shed_limit_kw": 10
+            }
+          ]
+        },
+        {
+          "step_index": 1,
+          "target_time": "2026-01-15T08:15:00Z",
+          "pv": [
+            {
+              "asset_id": "10000000-0000-4000-8000-000000000201",
+              "available_kw": 8
+            }
+          ],
+          "grid": [
+            {
+              "asset_id": "10000000-0000-4000-8000-000000000202",
+              "available": false,
+              "import_limit_kw": 0
+            }
+          ],
+          "generators": [
+            {
+              "asset_id": "10000000-0000-4000-8000-000000000203",
+              "available": true
+            }
+          ],
+          "batteries": [
+            {
+              "asset_id": "10000000-0000-4000-8000-000000000204",
+              "charge_limit_kw": 10,
+              "discharge_limit_kw": 10
+            }
+          ],
+          "load_groups": [
+            {
+              "load_group_id": "10000000-0000-4000-8000-000000000205",
+              "demand_kw": 20,
+              "shed_limit_kw": 0
+            },
+            {
+              "load_group_id": "10000000-0000-4000-8000-000000000206",
+              "demand_kw": 12,
+              "shed_limit_kw": 12
+            }
+          ]
+        }
+      ],
+      "economics": {
+        "currency_code": "NGN",
+        "grid_tariffs": [
+          {
+            "asset_id": "10000000-0000-4000-8000-000000000202",
+            "source_reference": "fixture-grid-tariff-v1",
+            "provenance_type": "SYNTHETIC_ASSUMPTION",
+            "effective_from": "2026-01-01T00:00:00Z",
+            "effective_to": "2026-02-01T00:00:00Z",
+            "rate_per_kwh": 100
+          }
+        ],
+        "fuel_prices": [
+          {
+            "asset_id": "10000000-0000-4000-8000-000000000203",
+            "source_reference": "fixture-fuel-price-v1",
+            "provenance_type": "SYNTHETIC_ASSUMPTION",
+            "effective_from": "2026-01-01T00:00:00Z",
+            "effective_to": "2026-02-01T00:00:00Z",
+            "rate_per_litre": 800
+          }
+        ],
+        "generator_costs": [
+          {
+            "asset_id": "10000000-0000-4000-8000-000000000203",
+            "source_reference": "fixture-generator-cost-v1",
+            "provenance_type": "SYNTHETIC_ASSUMPTION",
+            "effective_from": "2026-01-01T00:00:00Z",
+            "effective_to": "2026-02-01T00:00:00Z",
+            "startup_cost": 50,
+            "maintenance_cost_per_kwh": 2
+          }
+        ],
+        "battery_degradation_costs": [
+          {
+            "asset_id": "10000000-0000-4000-8000-000000000204",
+            "source_reference": "fixture-battery-cost-v1",
+            "provenance_type": "SYNTHETIC_ASSUMPTION",
+            "effective_from": "2026-01-01T00:00:00Z",
+            "effective_to": "2026-02-01T00:00:00Z",
+            "degradation_cost_per_kwh": 2
+          }
+        ],
+        "load_interruption_costs": [
+          {
+            "load_group_id": "10000000-0000-4000-8000-000000000206",
+            "source_reference": "fixture-interruption-cost-v1",
+            "provenance_type": "SYNTHETIC_ASSUMPTION",
+            "effective_from": "2026-01-01T00:00:00Z",
+            "effective_to": "2026-02-01T00:00:00Z",
+            "interruption_cost_per_kwh": 300
+          }
+        ]
+      },
+      "solver": {
+        "formulation_version": "fixture-formulation-v1",
+        "time_limit_seconds": 2,
+        "acceptable_relative_gap": 0.01
+      }
+    },
+    "response": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000002",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "input": {
+        "site_id": "10000000-0000-4000-8000-000000000101",
+        "site_configuration_version_id": "10000000-0000-4000-8000-000000000102",
+        "configuration_schema_version": "1.0",
+        "configuration_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "simulation_run_id": "10000000-0000-4000-8000-000000000103",
+        "input_snapshot_id": "10000000-0000-4000-8000-000000000104",
+        "input_snapshot_version": 1,
+        "input_snapshot_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "source_time": "2026-01-15T08:00:00Z",
+        "simulation_step": 6,
+        "data_profile_version": "fixture-profile-v1",
+        "random_seed": 42,
+        "synthetic": true
+      },
+      "solver": {
+        "solver_name": "fixture-solver",
+        "solver_version": "fixture-solver-v1",
+        "formulation_version": "fixture-formulation-v1"
+      },
+      "status": "FEASIBLE_LIMIT",
+      "runtime_seconds": 2,
+      "achieved_relative_gap": 0.02,
+      "diagnostics": [
+        {
+          "code": "TIME_LIMIT",
+          "message": "A feasible candidate was found before the time limit."
+        }
+      ],
+      "candidate": {
+        "steps": [
+          {
+            "step_index": 0,
+            "target_time": "2026-01-15T08:00:00Z",
+            "pv": [
+              {
+                "asset_id": "10000000-0000-4000-8000-000000000201",
+                "used_kw": 10,
+                "curtailed_kw": 0
+              }
+            ],
+            "grid": [
+              {
+                "asset_id": "10000000-0000-4000-8000-000000000202",
+                "import_kw": 24
+              }
+            ],
+            "generators": [
+              {
+                "asset_id": "10000000-0000-4000-8000-000000000203",
+                "committed": false,
+                "output_kw": 0,
+                "fuel_used_l": 0
+              }
+            ],
+            "batteries": [
+              {
+                "asset_id": "10000000-0000-4000-8000-000000000204",
+                "charge_kw": 4,
+                "discharge_kw": 0,
+                "energy_start_kwh": 30,
+                "energy_end_kwh": 30.9,
+                "soc_start_pct": 60,
+                "soc_end_pct": 61.8
+              }
+            ],
+            "load_groups": [
+              {
+                "load_group_id": "10000000-0000-4000-8000-000000000205",
+                "served_kw": 20,
+                "shed_kw": 0
+              },
+              {
+                "load_group_id": "10000000-0000-4000-8000-000000000206",
+                "served_kw": 10,
+                "shed_kw": 0
+              }
+            ]
+          },
+          {
+            "step_index": 1,
+            "target_time": "2026-01-15T08:15:00Z",
+            "pv": [
+              {
+                "asset_id": "10000000-0000-4000-8000-000000000201",
+                "used_kw": 8,
+                "curtailed_kw": 0
+              }
+            ],
+            "grid": [
+              {
+                "asset_id": "10000000-0000-4000-8000-000000000202",
+                "import_kw": 0
+              }
+            ],
+            "generators": [
+              {
+                "asset_id": "10000000-0000-4000-8000-000000000203",
+                "committed": true,
+                "output_kw": 20,
+                "fuel_used_l": 1.25
+              }
+            ],
+            "batteries": [
+              {
+                "asset_id": "10000000-0000-4000-8000-000000000204",
+                "charge_kw": 0,
+                "discharge_kw": 4,
+                "energy_start_kwh": 30.9,
+                "energy_end_kwh": 29.788888888888888,
+                "soc_start_pct": 61.8,
+                "soc_end_pct": 59.577777777777776
+              }
+            ],
+            "load_groups": [
+              {
+                "load_group_id": "10000000-0000-4000-8000-000000000205",
+                "served_kw": 20,
+                "shed_kw": 0
+              },
+              {
+                "load_group_id": "10000000-0000-4000-8000-000000000206",
+                "served_kw": 12,
+                "shed_kw": 0
+              }
+            ]
+          }
+        ],
+        "objective": {
+          "value": 1664,
+          "unit_code": "NGN",
+          "terms": [
+            {
+              "code": "GRID_ENERGY",
+              "value": 600,
+              "unit_code": "NGN"
+            },
+            {
+              "code": "DIESEL_FUEL",
+              "value": 1000,
+              "unit_code": "NGN"
+            },
+            {
+              "code": "GENERATOR_STARTUP",
+              "value": 50,
+              "unit_code": "NGN"
+            },
+            {
+              "code": "GENERATOR_MAINTENANCE",
+              "value": 10,
+              "unit_code": "NGN"
+            },
+            {
+              "code": "BATTERY_DEGRADATION",
+              "value": 4,
+              "unit_code": "NGN"
+            },
+            {
+              "code": "LOAD_INTERRUPTION",
+              "value": 0,
+              "unit_code": "NGN"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "rag-ingest": {
+    "request": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000003",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "deadline_at": "2026-02-01T12:00:00Z",
+      "ingestion_job_id": "10000000-0000-4000-8000-000000000404",
+      "document": {
+        "document_id": "10000000-0000-4000-8000-000000000402",
+        "document_version": "fixture-revision-1",
+        "collection": {
+          "collection_id": "10000000-0000-4000-8000-000000000401",
+          "collection_slug": "gridmind_project"
+        },
+        "title": "Example microgrid design note",
+        "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "authority_category": "DESIGN_ASSUMPTION"
+      },
+      "pipeline_version": "fixture-pipeline-v1",
+      "embedding": {
+        "profile_version": "fixture-embedding-v1",
+        "provider": "fixture-provider",
+        "model": "fixture-embedding",
+        "model_version": "fixture-model-v1",
+        "dimensions": 4
+      },
+      "source": {
+        "storage_key": "rag/revisions/example-note.pdf",
+        "content_type": "application/pdf",
+        "size_bytes": 1234
+      }
+    },
+    "response": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000003",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "status": "COMPLETED",
+      "result": {
+        "ingestion_job_id": "10000000-0000-4000-8000-000000000404",
+        "document": {
+          "document_id": "10000000-0000-4000-8000-000000000402",
+          "document_version": "fixture-revision-1",
+          "collection": {
+            "collection_id": "10000000-0000-4000-8000-000000000401",
+            "collection_slug": "gridmind_project"
+          },
+          "title": "Example microgrid design note",
+          "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "authority_category": "DESIGN_ASSUMPTION"
+        },
+        "pipeline_version": "fixture-pipeline-v1",
+        "embedding": {
+          "profile_version": "fixture-embedding-v1",
+          "provider": "fixture-provider",
+          "model": "fixture-embedding",
+          "model_version": "fixture-model-v1",
+          "dimensions": 4
+        },
+        "extraction_status": "READY_FOR_REVIEW",
+        "page_count": 1,
+        "issues": [],
+        "chunks": [
+          {
+            "chunk_id": "10000000-0000-4000-8000-000000000405",
+            "location": {
+              "section": "Simulation assumptions",
+              "page_start": 1,
+              "page_end": 1
+            },
+            "token_count": 12,
+            "chunk_index": 0,
+            "content_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ]
+      }
+    }
+  },
+  "rag-retrieve": {
+    "request": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000004",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "deadline_at": "2026-02-01T12:00:00Z",
+      "query": "What is the provenance of the example demand trace?",
+      "collections": [
+        {
+          "collection_id": "10000000-0000-4000-8000-000000000401",
+          "collection_slug": "gridmind_project"
+        }
+      ],
+      "top_k": 4,
+      "max_context_tokens": 100,
+      "retrieval_version": "fixture-retrieval-v1",
+      "embedding": {
+        "profile_version": "fixture-embedding-v1",
+        "provider": "fixture-provider",
+        "model": "fixture-embedding",
+        "model_version": "fixture-model-v1",
+        "dimensions": 4
+      }
+    },
+    "response": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000004",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "status": "COMPLETED",
+      "result": {
+        "retrieval_version": "fixture-retrieval-v1",
+        "embedding": {
+          "profile_version": "fixture-embedding-v1",
+          "provider": "fixture-provider",
+          "model": "fixture-embedding",
+          "model_version": "fixture-model-v1",
+          "dimensions": 4
+        },
+        "matches": [
+          {
+            "chunk_id": "10000000-0000-4000-8000-000000000405",
+            "location": {
+              "section": "Simulation assumptions",
+              "page_start": 1,
+              "page_end": 1
+            },
+            "token_count": 12,
+            "document": {
+              "document_id": "10000000-0000-4000-8000-000000000402",
+              "document_version": "fixture-revision-1",
+              "collection": {
+                "collection_id": "10000000-0000-4000-8000-000000000401",
+                "collection_slug": "gridmind_project"
+              },
+              "title": "Example microgrid design note",
+              "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "authority_category": "DESIGN_ASSUMPTION"
+            },
+            "approved_at": "2026-01-28T12:00:00Z",
+            "text": "The example treats its demand trace as synthetic data."
+          }
+        ]
+      }
+    }
+  },
+  "copilot-answer": {
+    "request": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000005",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "deadline_at": "2026-02-01T12:00:00Z",
+      "question": "What is the forecast demand for the first simulated interval?",
+      "model": {
+        "provider": "fixture-provider",
+        "model_name": "fixture-answer-model",
+        "model_version": "fixture-answer-v1",
+        "prompt_version": "fixture-prompt-v1"
+      },
+      "max_output_tokens": 100,
+      "evidence": [
+        {
+          "chunk_id": "10000000-0000-4000-8000-000000000405",
+          "location": {
+            "section": "Simulation assumptions",
+            "page_start": 1,
+            "page_end": 1
+          },
+          "token_count": 12,
+          "document": {
+            "document_id": "10000000-0000-4000-8000-000000000402",
+            "document_version": "fixture-revision-1",
+            "collection": {
+              "collection_id": "10000000-0000-4000-8000-000000000401",
+              "collection_slug": "gridmind_project"
+            },
+            "title": "Example microgrid design note",
+            "source_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "authority_category": "DESIGN_ASSUMPTION"
+          },
+          "approved_at": "2026-01-28T12:00:00Z",
+          "text": "The example treats its demand trace as synthetic data."
+        }
+      ],
+      "operational_context": {
+        "site_id": "10000000-0000-4000-8000-000000000101",
+        "site_configuration_version_id": "10000000-0000-4000-8000-000000000102",
+        "configuration_schema_version": "1.0",
+        "configuration_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "synthetic": true,
+        "facts": [
+          {
+            "fact_id": "10000000-0000-4000-8000-000000000501",
+            "record_id": "10000000-0000-4000-8000-000000000304",
+            "source_type": "FORECAST",
+            "event_time": "2026-01-15T08:00:00Z",
+            "code": "FACILITY_DEMAND_KW",
+            "value": 30,
+            "unit_code": "kW",
+            "provenance": "DERIVED"
+          }
+        ]
+      }
+    },
+    "response": {
+      "contract_version": "v1",
+      "request_id": "10000000-0000-4000-8000-000000000005",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
+      "status": "COMPLETED",
+      "result": {
+        "model": {
+          "provider": "fixture-provider",
+          "model_name": "fixture-answer-model",
+          "model_version": "fixture-answer-v1",
+          "prompt_version": "fixture-prompt-v1"
+        },
+        "answer": "The first interval has a forecast demand of 30 kW based on the synthetic trace.",
+        "evidence_status": "SUPPORTED",
+        "citations": [
+          {
+            "kind": "OPERATIONAL",
+            "fact_id": "10000000-0000-4000-8000-000000000501"
+          },
+          {
+            "kind": "DOCUMENT",
+            "chunk_id": "10000000-0000-4000-8000-000000000405"
+          }
+        ],
+        "limitations": []
+      }
+    }
+  }
+}

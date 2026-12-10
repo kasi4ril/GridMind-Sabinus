@@ -19,7 +19,7 @@ configure_logging(settings.log_level)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="GridMind-Sabinus Computational Service",
+    title="SabiGrid EMS Computational Service",
     description="Private internal computational service.",
     version="0.1.0",
 )

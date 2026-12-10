@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/rag-ingest.request.schema.json",
+  "title": "RAG document ingestion request v1",
+  "description": "Go submits a validated source and selects the versioned private processing pipeline. Go owns review and activation.",
+  "$ref": "common.schema.json#/$defs/RequestMetadata",
+  "unevaluatedProperties": false,
+  "required": [
+    "ingestion_job_id",
+    "document",
+    "source",
+    "pipeline_version",
+    "embedding"
+  ],
+  "properties": {
+    "ingestion_job_id": { "$ref": "common.schema.json#/$defs/Uuid" },
+    "document": { "$ref": "knowledge.schema.json#/$defs/DocumentRevision" },
+    "source": { "$ref": "#/$defs/SourceObject" },
+    "pipeline_version": {
+      "$ref": "common.schema.json#/$defs/Label",
+      "description": "Version of the extraction and chunking pipeline."
+    },
+    "embedding": { "$ref": "knowledge.schema.json#/$defs/EmbeddingProfile" }
+  },
+  "$defs": {
+    "SourceObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storage_key", "content_type", "size_bytes"],
+      "properties": {
+        "storage_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+(?:[./][A-Za-z0-9_-]+)*$",
+          "not": { "pattern": "[^A-Za-z0-9_./-]" },
+          "description": "Go-issued key resolved within the configured private document store."
+        },
+        "content_type": {
+          "enum": [
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "text/plain",
+            "text/markdown"
+          ]
+        },
+        "size_bytes": { "$ref": "common.schema.json#/$defs/PositiveInteger" }
+      }
+    }
+  }
+}
