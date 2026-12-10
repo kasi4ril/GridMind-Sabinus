@@ -98,21 +98,25 @@ CI runs this test on a fresh server from the pinned local image. The test
 exercises status, a fresh apply, a retry, a concurrent upgrade that
 preserves a synthetic row, and rollback after a failing SQL statement.
 It removes the test tables and ledger on exit. CI also applies the
-application migrations and runs `make test-db-roles` against the local
-Compose database. That check verifies effective privileges and rolls back
-its fixture relations.
+application migrations and runs `make test-db-schema` against the local
+Compose database.
 
-`make test-db-schema` runs the role check and the operational integrity
-fixtures after `make db-migrate`. Those fixtures use the Go runtime role
-to test installation isolation, immutable reviewed versions, approval
-bindings and scoped request reservations.
+`make test-db-schema` runs the role, operational and knowledge integrity
+fixtures after `make db-migrate`. The operational fixture uses the Go
+runtime role to test installation isolation, immutable reviewed versions,
+approval bindings and scoped request reservations. The knowledge fixture
+checks vector dimensions, collection ownership, publication rules, citation
+metadata, cosine distance, full-text matching and access through the
+restricted retrieval role. The schema fixtures roll back their writes.
 
 Apply the application migrations to the disposable
 `gridmind_migration_test` database before running `make test-db-telemetry`.
-The fixture commits synthetic readings there so the refresh job can
-materialize them. It checks seven-day chunks, duplicate suppression,
-the hourly policy, and separate rollups for replays. It leaves its
-synthetic rows in the test database.
+The fixture commits synthetic readings there and queues the hourly policy
+through the TimescaleDB scheduler. It waits up to 30 seconds for a
+successful run that started after the readings were committed, then checks
+the hourly rollups. The test also checks seven-day chunks, duplicate
+suppression and separate rollups for replays. It leaves its synthetic rows
+in the test database.
 
 Use `telemetry.measurements` for latest readings and
 `telemetry.measurements_hourly` for materialized history. The hourly

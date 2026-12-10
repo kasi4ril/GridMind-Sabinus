@@ -105,7 +105,8 @@ $test$;
 
 -- The jobs view names the public aggregate, whose backing relation is an
 -- internal implementation detail.
-SELECT j.job_id
+SELECT set_config('gridmind.telemetry_test_job', j.job_id::text, false) AS job_id,
+       set_config('gridmind.telemetry_test_requested_at', clock_timestamp()::text, false) AS requested_at
 FROM timescaledb_information.jobs AS j
 JOIN timescaledb_information.continuous_aggregates AS cagg
   ON j.hypertable_schema = cagg.view_schema
@@ -117,12 +118,39 @@ WHERE cagg.view_schema = 'telemetry' AND cagg.view_name = 'measurements_hourly'
   AND (j.config->>'end_offset')::interval = interval '1 hour'
 \gset fixture_
 
-SELECT format('%I.run_job', n.nspname) AS run_job
+SELECT format('%I.alter_job', n.nspname) AS alter_job
 FROM pg_extension AS e JOIN pg_namespace AS n ON n.oid = e.extnamespace
 WHERE e.extname = 'timescaledb'
 \gset fixture_
 
-CALL :fixture_run_job(:fixture_job_id);
+-- Queue the policy through the scheduler so refreshes for this job are
+-- serialised. Lock the scheduling request so concurrent fixture sessions
+-- cannot update the job definition at the same time.
+BEGIN;
+SELECT pg_advisory_xact_lock(hashtext('gridmind.telemetry-integrity'), :fixture_job_id);
+SELECT job_id
+FROM :fixture_alter_job(:fixture_job_id, next_start => :'fixture_requested_at'::timestamptz);
+COMMIT;
+
+DO $wait$
+DECLARE
+    refresh_job_id integer := current_setting('gridmind.telemetry_test_job')::integer;
+    requested_at timestamptz := current_setting('gridmind.telemetry_test_requested_at')::timestamptz;
+    deadline timestamptz := clock_timestamp() + interval '30 seconds';
+BEGIN
+    WHILE NOT EXISTS (
+        SELECT FROM timescaledb_information.job_stats
+        WHERE job_id = refresh_job_id
+          AND last_run_started_at >= requested_at
+          AND last_successful_finish >= last_run_started_at
+    ) LOOP
+        IF clock_timestamp() >= deadline THEN
+            RAISE EXCEPTION 'Hourly telemetry refresh job % did not succeed within 30 seconds', refresh_job_id;
+        END IF;
+        PERFORM pg_sleep(0.1);
+    END LOOP;
+END
+$wait$;
 
 BEGIN;
 SET LOCAL ROLE gridmind_go_app;

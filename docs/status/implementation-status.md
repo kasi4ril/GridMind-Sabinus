@@ -502,27 +502,34 @@ in the current run remain.
 
 ## T03.7 Knowledge catalogue, embeddings and retrieval
 
-**BLOCKED at the telemetry regression check.** **146 of 164** project
-steps and **46 steps** in the current run remain.
+**Status:** COMPLETE locally on 2026-12-10. **145 of 164** numbered
+project steps remain, including the two deferred managed checks.
 
-- Goose applied the RAG schema from version 4 on the disposable
-  PostgreSQL 17.12 stack. The migration defines the two collection
-  seeds, embedding profiles, source documents and chunks, ingestion
-  jobs, append-only retrieval evidence and the approved retrieval
-  view. The knowledge integrity fixture is staged.
-  [RAG migration](../../db/migrations/00005_rag_schema.sql)
-- The role and operational checks passed. The telemetry regression
-  stopped at `CALL public.run_job(1000)` because the scheduled policy
-  was already materializing an overlapping window. The server log
-  confirms the competing refresh came from the scheduled worker.
-  Knowledge integrity checks and fresh installation at version 5 are
-  pending.
-  [Telemetry regression fixture](../../tests/database/telemetry-integrity.sql)
-- In the disposable fixture, pause the automatic policy after checking
-  its schedule, wait for any in-flight worker to finish, then run the
-  manual refresh and restore the schedule. Re-run both telemetry and
-  knowledge checks before T03.8.
+- The knowledge migration from checkpoint `706a8f6` passed a fresh apply
+  and an upgrade from version 4. The upgrade preserved a synthetic site
+  row, recorded version 5 and reported no pending migrations on repeat
+  apply. The disposable Unix-socket cluster used PostgreSQL 17.12 from
+  the Ubuntu 26.04 packages, with TimescaleDB 2.32.2 and pgvector 0.8.7.
+  [Knowledge migration](../../db/migrations/00005_rag_schema.sql)
+- The telemetry fixture now queues the hourly policy through the scheduler
+  to avoid overlapping a scheduled refresh with a manual one. An advisory
+  transaction lock serialises scheduling requests from concurrent fixtures.
+  The fixture waits for a successful run started after its readings commit.
+  Initial, repeat and concurrent fixtures passed on version 5. The policy
+  remained scheduled and reported four successful runs and zero failures.
+  [Telemetry integrity fixture](../../tests/database/telemetry-integrity.sql)
+- `make test-migrations` passed the lifecycle test. The role, operational
+  and knowledge SQL fixtures passed through `psql` on both the fresh and
+  upgraded databases. The knowledge fixture verified the publication and
+  embedding-profile filters, vector dimensions, collection ownership,
+  citation fields, full-text and cosine matching, and append-only retrieval
+  privileges.
   [Knowledge integrity fixture](../../tests/database/knowledge-integrity.sql)
+- `make check-offline` passed, including Go and Python contract checks,
+  service tests, frontend asset checks and builds. Maintainer review,
+  hosted CI and managed validation remain pending. The next local step is
+  T03.8 for audit, outbox and approval validation records.
+  [Migration runbook](../runbooks/database-migrations.md)
 
 ## T24 release handover reminder
 
