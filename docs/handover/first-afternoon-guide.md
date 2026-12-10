@@ -18,6 +18,9 @@ Before making changes, read:
 4. `T01_codex_handoff.md` — initial foundation requirements.
 5. `docs/status/implementation-status.md` — implementation evidence and status.
 
+Use the [public API guide](../api/README.md) to trace an operation from
+its OpenAPI route and permission to its payload schema and validation tests.
+
 Follow the task sequence in `projectplan.md`. Do not skip tasks or introduce
 unapproved scope changes.
 

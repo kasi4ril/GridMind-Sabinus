@@ -7,7 +7,7 @@
 
 It combines deterministic energy optimisation, renewable generation forecasting, battery energy management, diesel generator coordination, operational safety supervision and Retrieval-Augmented Generation (RAG) to support informed energy management decisions.
 
-> **Development status:** T01 repository foundation accepted. T02 contracts are next.
+> **Development status:** T01 repository foundation accepted. T02 contracts are in progress.
 
 > **Initial operating environment:** Synthetic Abuja commercial microgrid. The initial profile is for simulation and engineering validation only. It does not represent a physically installed facility.
 
@@ -200,7 +200,8 @@ verification output are documented in
 | `make dev-up`, `make dev-down` | Start and stop the local PostgreSQL service. |
 | `make dev-reset` | Delete the local database volume. Requires `GRIDMIND_CONFIRM_RESET=gridmind-sabinus` and a local Unix Docker socket. |
 | `make db-check`, `make test-integration` | Check connectivity, PostgreSQL version, TimescaleDB, and pgvector. |
-| `make validate-configs`, `make contracts-check` | Validate canonical fixture hashes, installation JSON Schema, profile references, and engineering invariants. |
+| `make validate-configs` | Validate canonical fixture hashes, installation JSON Schema, profile references, and engineering invariants. |
+| `make contracts-check` | Check the installation fixtures and the public OpenAPI contract. See the [API guide](docs/api/README.md). |
 | `make format`, `make format-check`, `make lint` | Format and check Go, Python, and frontend sources. |
 | `make test-unit` | Run Go, Python, fixture validator, and frontend asset tests. |
 | `make build` | Build the Go binary, Python wheel, and compiled frontend CSS. |
@@ -215,7 +216,7 @@ their dependency through a nonzero exit status.
 
 The project is being implemented through controlled, testable development milestones.
 
-**Next milestone:** T02 — Public and private contracts and code generation.
+**Current milestone:** T02 — Public and private contracts and code generation.
 
 No production deployment, real equipment integration or field-validated performance claims are being made at this development stage.
 

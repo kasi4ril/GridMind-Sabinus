@@ -1,0 +1,2761 @@
+openapi: 3.1.0
+info:
+  title: GridMind-Sabinus Public API
+  version: 1.0.0
+  description: >-
+    Go owns the site, simulation, dispatch and knowledge workflows described here.
+    Each operational response represents the simulation MVP. API revisions with
+    incompatible changes use a new versioned URL prefix.
+servers:
+  - url: /
+# Permission codes come from the seed catalogue in projectplan.md. R-016 owns
+# the identity provider and session transport. Document caller requirements here
+# while that decision is open.
+x-authentication-required: true
+tags:
+  - name: Health
+    description: Process probes and sanitised readiness.
+  - name: State
+    description: Site snapshots for operators and the dashboard.
+  - name: Sites
+    description: Installation identity and asset inventory.
+  - name: Configuration
+    description: Versioned installation drafts, review and activation.
+  - name: Administration
+    description: Application users and roles.
+  - name: Simulation
+    description: Simulated time and scenario controls.
+  - name: Dispatch
+    description: Computed plans and independent safety results.
+  - name: Events
+    description: Site-scoped operational updates and replay.
+  - name: Approvals
+    description: Human decisions for simulated actions.
+  - name: Knowledge
+    description: Approved engineering evidence and the read-only Copilot.
+paths:
+  /healthz:
+    get:
+      operationId: getFoundationLiveness
+      tags: [Health]
+      summary: Read the T01 process liveness probe
+      description: >-
+        The deployed T01 Go service uses this path to report whether its HTTP process
+        can respond.
+      x-authentication-required: false
+      security: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Liveness"
+  /readyz:
+    get:
+      operationId: getFoundationReadiness
+      tags: [Health]
+      summary: Read the T01 process readiness probe
+      description: >-
+        The T01 Go service reports process readiness here. Dependency-aware readiness
+        belongs to the MVP probe.
+      x-authentication-required: false
+      security: []
+      responses:
+        "200":
+          $ref: "#/components/responses/FoundationReadiness"
+  /health/live:
+    get:
+      operationId: getLiveness
+      tags: [Health]
+      summary: Read service liveness
+      description: >-
+        The MVP liveness probe reports a minimal process status for deployment
+        monitoring.
+      x-authentication-required: false
+      security: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Liveness"
+  /health/ready:
+    get:
+      operationId: getReadiness
+      tags: [Health]
+      summary: Read sanitised dependency readiness
+      description: >-
+        Use the status code for routing traffic. The representation exposes only the
+        service name and overall readiness.
+      x-authentication-required: false
+      security: []
+      responses:
+        "200":
+          $ref: "#/components/responses/FoundationReadiness"
+        "503":
+          $ref: "#/components/responses/ReadinessUnavailable"
+  /api/v1/state:
+    get:
+      operationId: getSiteState
+      tags: [State]
+      summary: Read the current site snapshot
+      description: >-
+        Returns the simulation, telemetry and latest eligible forecast for the selected
+        site. Go reads the snapshot and its event cursor in one repeatable-read
+        transaction so the stream can replay changes committed afterwards.
+      x-required-permissions: ["telemetry:read", "simulation:read"]
+      parameters:
+        - $ref: "#/components/parameters/QuerySiteId"
+      responses:
+        "200":
+          $ref: "#/components/responses/SiteState"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites:
+    get:
+      operationId: listSites
+      tags: [Sites]
+      summary: List authorised installations
+      description: >-
+        Lists only sites available to the caller. Site selection on subsequent requests
+        is checked against the same access rules.
+      x-required-permissions: ["telemetry:read"]
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          $ref: "#/components/responses/SitePage"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    post:
+      operationId: createSite
+      tags: [Sites]
+      summary: Create an installation
+      description: >-
+        Creates site identity in the simulation environment. The configuration-version
+        routes own draft creation and activation.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSiteRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/Site"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites/{site_id}:
+    get:
+      operationId: getSite
+      tags: [Sites]
+      summary: Read installation identity
+      description: >-
+        Returns the site identity and display metadata for an authorised installation.
+      x-required-permissions: ["telemetry:read"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Site"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    patch:
+      operationId: updateSite
+      tags: [Sites]
+      summary: Update installation display metadata
+      description: >-
+        Changes the display name. Changes to engineering inputs, operating policies and
+        equipment limits use the configuration-version workflow.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSiteRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/Site"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites/{site_id}/assets:
+    get:
+      operationId: listSiteAssets
+      tags: [Sites]
+      summary: List installation assets
+      description: >-
+        Returns the site asset inventory with the engineering basis and provenance of
+        its ratings.
+      x-required-permissions: ["telemetry:read"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          $ref: "#/components/responses/AssetPage"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites/{site_id}/configuration:
+    get:
+      operationId: getActiveSiteConfiguration
+      tags: [Configuration]
+      summary: Read the active installation configuration
+      description: >-
+        Returns the immutable active version, including source provenance and readiness.
+        A site awaiting activation has a null active version.
+      x-required-permissions: ["telemetry:read"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+      responses:
+        "200":
+          $ref: "#/components/responses/ActiveSiteConfiguration"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/admin/sites/{site_id}/configuration:
+    patch:
+      operationId: updateSiteConfigurationDraftFromAdmin
+      tags: [Configuration]
+      summary: Update a selected configuration draft
+      description: >-
+        Replaces the source document of the explicitly selected draft version. The same
+        draft-only check applies to the version-specific edit route. Activation follows
+        the review workflow.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SelectedDraftUpdate"
+      responses:
+        "200":
+          $ref: "#/components/responses/ConfigurationVersion"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites/{site_id}/configuration/versions:
+    get:
+      operationId: listSiteConfigurationVersions
+      tags: [Configuration]
+      summary: Read version history and compare revisions
+      description: >-
+        Lists configuration versions for administrative review. Supply both comparison
+        IDs to obtain a diff between two versions belonging to this site.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/FromVersionId"
+        - $ref: "#/components/parameters/ToVersionId"
+      responses:
+        "200":
+          $ref: "#/components/responses/ConfigurationVersionHistory"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    post:
+      operationId: createSiteConfigurationVersion
+      tags: [Configuration]
+      summary: Create an installation draft
+      description: >-
+        Creates a draft from a blank template, an explicitly selected preset or a
+        previous version of this site. Go assigns the lifecycle and preserves the source
+        provenance.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateConfigurationVersionRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/ConfigurationVersion"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites/{site_id}/configuration/versions/{version_id}:
+    put:
+      operationId: replaceSiteConfigurationDraft
+      tags: [Configuration]
+      summary: Replace a configuration draft
+      description: >-
+        Replaces the draft document and leaves lifecycle metadata under Go control.
+        Editing an approved or active version requires a new draft.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+        - $ref: "#/components/parameters/VersionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DraftConfigurationDocument"
+      responses:
+        "200":
+          $ref: "#/components/responses/ConfigurationVersion"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites/{site_id}/configuration/versions/{version_id}/validate:
+    post:
+      operationId: validateSiteConfigurationDraft
+      tags: [Configuration]
+      summary: Validate a configuration draft
+      description: >-
+        Returns field findings and computed readiness for this draft. An incomplete
+        configuration is a valid validation result with issues for the engineer to
+        address.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+        - $ref: "#/components/parameters/VersionId"
+      responses:
+        "200":
+          $ref: "#/components/responses/ConfigurationValidation"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites/{site_id}/configuration/versions/{version_id}/submit:
+    post:
+      operationId: submitSiteConfigurationDraft
+      tags: [Configuration]
+      summary: Submit a draft for review
+      description: >-
+        Moves an eligible draft to PENDING_REVIEW. Go checks the draft and records the
+        review submission.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+        - $ref: "#/components/parameters/VersionId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          $ref: "#/components/responses/ConfigurationVersion"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites/{site_id}/configuration/versions/{version_id}/approve:
+    post:
+      operationId: approveSiteConfigurationVersion
+      tags: [Configuration]
+      summary: Approve a reviewed configuration
+      description: >-
+        Moves an eligible PENDING_REVIEW version to APPROVED. Activation is a separate
+        administrator action.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+        - $ref: "#/components/parameters/VersionId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          $ref: "#/components/responses/ConfigurationVersion"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/sites/{site_id}/configuration/versions/{version_id}/activate:
+    post:
+      operationId: activateSiteConfigurationVersion
+      tags: [Configuration]
+      summary: Activate a validated configuration
+      description: >-
+        Activates the eligible APPROVED version and supersedes the previous active
+        version. Existing runs retain their original immutable configuration and hash.
+      x-required-permissions: ["admin:configuration"]
+      parameters:
+        - $ref: "#/components/parameters/SiteId"
+        - $ref: "#/components/parameters/VersionId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          $ref: "#/components/responses/ConfigurationVersion"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/admin/users:
+    get:
+      operationId: listUsers
+      tags: [Administration]
+      summary: List application users
+      description: >-
+        Returns application identities and role assignments for administrative review.
+      x-required-permissions: ["admin:users"]
+      parameters:
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          $ref: "#/components/responses/UserPage"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/admin/users/{user_id}/roles:
+    patch:
+      operationId: updateUserRoles
+      tags: [Administration]
+      summary: Update a user's role assignments
+      description: >-
+        Replaces the caller-selected user's role set. Go checks permission and records
+        the change with the actor and request identifier.
+      x-required-permissions: ["admin:users"]
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRolesRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/User"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/simulation/start:
+    post:
+      operationId: startSimulation
+      tags: [Simulation]
+      summary: Start or resume a simulation
+      description: >-
+        Starts a run from the active validated configuration or resumes the explicitly
+        selected paused run with its original configuration. Go owns state advancement.
+      x-required-permissions: ["simulation:control"]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartSimulationRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/SimulationRun"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/simulation/pause:
+    post:
+      operationId: pauseSimulation
+      tags: [Simulation]
+      summary: Pause a simulation
+      description: >-
+        Pauses scheduling for the selected site and run. A repeated request with the
+        original key returns the recorded outcome.
+      x-required-permissions: ["simulation:control"]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationRunRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/SimulationRun"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/simulation/step:
+    post:
+      operationId: stepSimulation
+      tags: [Simulation]
+      summary: Advance one simulated interval
+      description: >-
+        Requests one interval of the configured duration for a paused run. The
+        idempotency key prevents a retry from advancing the clock twice.
+      x-required-permissions: ["simulation:control"]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationRunRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/SimulationRun"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/simulation/reset:
+    post:
+      operationId: resetSimulation
+      tags: [Simulation]
+      summary: Restore the simulation's configured initial condition
+      description: >-
+        Restores the selected run's configured initial state and seed for a reproducible
+        scenario. Go preserves historical evidence and the per-site stream cursor.
+      x-required-permissions: ["simulation:control"]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationRunRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/SimulationRun"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/simulation/scenarios:
+    post:
+      operationId: scheduleSimulationScenario
+      tags: [Simulation]
+      summary: Schedule a configured disturbance
+      description: >-
+        Selects a scenario from the run's pinned configuration. Its duration, limits and
+        effect come from that configuration and use the simulation clock.
+      x-required-permissions: ["simulation:control"]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioRequest"
+      responses:
+        "202":
+          $ref: "#/components/responses/SimulationEvent"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/dispatch/current:
+    get:
+      operationId: getCurrentDispatch
+      tags: [Dispatch]
+      summary: Read the current simulated dispatch plan
+      description: >-
+        Returns the current plan, its forecast and telemetry references, and Go safety
+        status. A null plan indicates that no current candidate is available.
+      x-required-permissions: ["dispatch:read"]
+      parameters:
+        - $ref: "#/components/parameters/QuerySiteId"
+      responses:
+        "200":
+          $ref: "#/components/responses/CurrentDispatch"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/dispatch/history:
+    get:
+      operationId: listDispatchHistory
+      tags: [Dispatch]
+      summary: Read dispatch plan history
+      description: >-
+        Pages through plans for the authorised site, preserving the configuration and
+        snapshot that produced each result.
+      x-required-permissions: ["dispatch:read"]
+      parameters:
+        - $ref: "#/components/parameters/QuerySiteId"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          $ref: "#/components/responses/DispatchPlanPage"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/stream:
+    get:
+      operationId: streamSiteEvents
+      tags: [Events]
+      summary: Subscribe to site changes
+      description: >-
+        Start with the cursor from the state response. On reconnect Last-Event-ID takes
+        precedence over after. An invalid or expired cursor results in
+        stream.reset_required and a fresh state fetch. Go authorises the site and
+        filters each replay by the caller's permissions.
+      x-required-permissions: ["telemetry:read", "simulation:read"]
+      parameters:
+        - $ref: "#/components/parameters/QuerySiteId"
+        - $ref: "#/components/parameters/After"
+        - $ref: "#/components/parameters/LastEventId"
+      responses:
+        "200":
+          $ref: "#/components/responses/SiteEventStream"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/approvals:
+    get:
+      operationId: listApprovals
+      tags: [Approvals]
+      summary: List simulated action approval requests
+      description: >-
+        Returns authorisation decisions and their plan, configuration, snapshot and
+        timing references for the selected site.
+      x-required-permissions: ["approval:read"]
+      parameters:
+        - $ref: "#/components/parameters/QuerySiteId"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          $ref: "#/components/responses/ApprovalPage"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/approvals/{approval_id}/approve:
+    post:
+      operationId: approveDispatchAction
+      tags: [Approvals]
+      summary: Approve an eligible simulated action
+      description: >-
+        Moves an eligible PENDING request to APPROVED. A separate Go workflow checks a
+        fresh snapshot, revalidates the approved plan and records any simulated
+        execution outcome.
+      x-required-permissions: ["approval:decide"]
+      parameters:
+        - $ref: "#/components/parameters/ApprovalId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovalDecision"
+      responses:
+        "200":
+          $ref: "#/components/responses/Approval"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/approvals/{approval_id}/reject:
+    post:
+      operationId: rejectDispatchAction
+      tags: [Approvals]
+      summary: Reject a simulated action
+      description: >-
+        Moves an eligible PENDING request to REJECTED. Repeating the same decision
+        request returns its recorded outcome.
+      x-required-permissions: ["approval:decide"]
+      parameters:
+        - $ref: "#/components/parameters/ApprovalId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovalDecision"
+      responses:
+        "200":
+          $ref: "#/components/responses/Approval"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/knowledge/collections:
+    get:
+      operationId: listKnowledgeCollections
+      tags: [Knowledge]
+      summary: List accessible knowledge collections
+      description: >-
+        Returns the general engineering and GridMind project collections available to
+        the caller.
+      x-required-permissions: ["knowledge:read"]
+      responses:
+        "200":
+          $ref: "#/components/responses/KnowledgeCollections"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/knowledge/documents:
+    get:
+      operationId: listKnowledgeDocuments
+      tags: [Knowledge]
+      summary: List documents in accessible collections
+      description: >-
+        Operators see approved active content. Callers with knowledge review permission
+        can request documents in the review and processing workflow.
+      x-required-permissions: ["knowledge:read"]
+      parameters:
+        - $ref: "#/components/parameters/CollectionSlug"
+        - $ref: "#/components/parameters/IncludeReviewDocuments"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          $ref: "#/components/responses/KnowledgeDocumentPage"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    post:
+      operationId: uploadKnowledgeDocument
+      tags: [Knowledge]
+      summary: Upload a document for ingestion
+      description: >-
+        Creates a pending document and queues Go-governed ingestion. File type, byte
+        limit, content and provenance checks apply before the document can be approved.
+      x-required-permissions: ["knowledge:upload"]
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/KnowledgeDocumentUpload"
+            encoding:
+              file:
+                contentType: application/octet-stream
+      responses:
+        "202":
+          $ref: "#/components/responses/IngestionJob"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/knowledge/documents/{document_id}:
+    get:
+      operationId: getKnowledgeDocument
+      tags: [Knowledge]
+      summary: Read document details
+      description: >-
+        Returns version and evidence metadata. Access to pending or failed processing
+        records requires knowledge review permission.
+      x-required-permissions: ["knowledge:read"]
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+      responses:
+        "200":
+          $ref: "#/components/responses/KnowledgeDocumentDetail"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/knowledge/documents/{document_id}/approve:
+    post:
+      operationId: approveKnowledgeDocument
+      tags: [Knowledge]
+      summary: Approve eligible document evidence
+      description: >-
+        Approves an eligible processed document for the selected collection. Go checks
+        review permission, current document version and ingestion status.
+      x-required-permissions: ["knowledge:approve"]
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          $ref: "#/components/responses/KnowledgeDocument"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/knowledge/documents/{document_id}/reprocess:
+    post:
+      operationId: reprocessKnowledgeDocument
+      tags: [Knowledge]
+      summary: Queue document reprocessing
+      description: >-
+        Queues an ingestion attempt for the identified document version under Go-owned
+        approval and collection rules.
+      x-required-permissions: ["knowledge:upload"]
+      parameters:
+        - $ref: "#/components/parameters/DocumentId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "202":
+          $ref: "#/components/responses/IngestionJob"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/knowledge/search:
+    post:
+      operationId: searchKnowledge
+      tags: [Knowledge]
+      summary: Retrieve approved passages
+      description: >-
+        Searches accessible active documents for the requested scope. The returned
+        citations preserve the document revision and page or section when available.
+      x-required-permissions: ["knowledge:read"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeSearchRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/KnowledgeSearchResult"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /api/v1/copilot/ask:
+    post:
+      operationId: askCopilot
+      tags: [Knowledge]
+      summary: Ask the read-only Operations Copilot
+      description: >-
+        Returns a grounded engineering answer or an evidence status describing why the
+        answer is limited. Go authorises any selected operational context and the
+        Copilot has read-only access.
+      x-required-permissions: ["knowledge:read"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopilotRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/CopilotAnswer"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+components:
+  headers:
+    RequestId:
+      description: Correlates the response with Go request logs and any audit records.
+      schema:
+        type: string
+        minLength: 1
+  parameters:
+    SiteId:
+      name: site_id
+      in: path
+      description: "Stable identifier of the site whose resources are selected."
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    QuerySiteId:
+      name: site_id
+      in: query
+      description: "Stable identifier of the site selected for state, dispatch, approval or replay."
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    VersionId:
+      name: version_id
+      in: path
+      description: "Configuration version belonging to the site in the path."
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    FromVersionId:
+      name: from_version_id
+      in: query
+      description: "Base version for a comparison. Supply it with to_version_id."
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    ToVersionId:
+      name: to_version_id
+      in: query
+      description: "Target version for a comparison. Supply it with from_version_id."
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    UserId:
+      name: user_id
+      in: path
+      description: "GridMind application user identifier."
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    ApprovalId:
+      name: approval_id
+      in: path
+      description: "Approval request bound to one dispatch plan and configuration."
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    DocumentId:
+      name: document_id
+      in: path
+      description: "Stable identifier of one document revision."
+      required: true
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      description: "Client-supplied key for one logical action. Reuse it for an identical retry. A conflicting request with the same key receives 409."
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    Cursor:
+      name: cursor
+      in: query
+      description: "Opaque continuation token from an earlier page for the same authorised selection."
+      schema:
+        type: string
+        minLength: 1
+    Limit:
+      name: limit
+      in: query
+      description: "Requested maximum number of items, subject to the configured server page limit."
+      schema:
+        type: integer
+        minimum: 1
+    After:
+      name: after
+      in: query
+      description: "Initial replay cursor from the site snapshot."
+      schema:
+        $ref: "#/components/schemas/EventCursor"
+    LastEventId:
+      name: Last-Event-ID
+      in: header
+      description: "Reconnect cursor supplied by the SSE client. This header takes precedence over after."
+      schema:
+        $ref: "#/components/schemas/EventCursor"
+    CollectionSlug:
+      name: collection_slug
+      in: query
+      description: "Optional filter for an authorised knowledge collection."
+      schema:
+        $ref: "#/components/schemas/CollectionSlug"
+    IncludeReviewDocuments:
+      name: include_review_documents
+      in: query
+      description: "Requests non-active documents for callers who also have knowledge:approve."
+      schema:
+        type: boolean
+        default: false
+  responses:
+    Liveness:
+      description: "The HTTP process is responding."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Liveness"
+    FoundationReadiness:
+      description: "The service reports ready for its current probe scope."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/FoundationReadiness"
+    ReadinessUnavailable:
+      description: "The service reports unavailable until its dependencies recover."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ReadinessUnavailable"
+    SiteState:
+      description: "The site snapshot and the corresponding replay cursor."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SiteState"
+    SitePage:
+      description: "A page of authorised installation identities."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SitePage"
+    Site:
+      description: "The resulting installation identity."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Site"
+    AssetPage:
+      description: "A page of assets belonging to the selected installation."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AssetPage"
+    ActiveSiteConfiguration:
+      description: "The installation's active configuration, when available."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ActiveSiteConfiguration"
+    ConfigurationVersionHistory:
+      description: "A page of configuration versions and the requested comparison, when supplied."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ConfigurationVersionHistory"
+    ConfigurationVersion:
+      description: "The version and its source document after the operation."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ConfigurationVersion"
+    ConfigurationValidation:
+      description: "Computed configuration readiness and field-level findings."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ConfigurationValidation"
+    UserPage:
+      description: "A page of application identities and their roles."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/UserPage"
+    User:
+      description: "The user and the resulting role assignments."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/User"
+    SimulationRun:
+      description: "The selected simulation's state after the operation."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SimulationRun"
+    SimulationEvent:
+      description: "The accepted scenario event and its simulation time."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SimulationEvent"
+    CurrentDispatch:
+      description: "The current simulated dispatch plan, when available."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CurrentDispatch"
+    DispatchPlanPage:
+      description: "A page of simulated dispatch plans."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/DispatchPlanPage"
+    SiteEventStream:
+      description: "A UTF-8 Server-Sent Events stream scoped to the selected site."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        text/event-stream:
+          schema:
+            type: string
+    ApprovalPage:
+      description: "A page of recorded approval requests and their states."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ApprovalPage"
+    Approval:
+      description: "The recorded approval decision state."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Approval"
+    KnowledgeCollections:
+      description: "The collections authorised for the requesting user."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/KnowledgeCollections"
+    KnowledgeDocumentPage:
+      description: "A page of authorised document metadata."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/KnowledgeDocumentPage"
+    IngestionJob:
+      description: "The document and ingestion job identifiers for the queued work."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/IngestionJob"
+    KnowledgeDocumentDetail:
+      description: "The requested document revision and associated metadata."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/KnowledgeDocumentDetail"
+    KnowledgeDocument:
+      description: "The resulting document metadata."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/KnowledgeDocument"
+    KnowledgeSearchResult:
+      description: "Ranked passages and traceable evidence from accessible active documents."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/KnowledgeSearchResult"
+    CopilotAnswer:
+      description: "The advisory answer, source citations and evidence status."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/SuccessResponse"
+              - type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/CopilotAnswer"
+    InvalidRequest:
+      description: "The request could not be parsed or failed validation."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthenticated:
+      description: "The operation requires an authenticated application identity."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Forbidden:
+      description: "The caller lacks a required permission or access to the selected site or collection."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: "The requested resource is absent from the authorised scope."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Conflict:
+      description: "The current resource state or an earlier use of the idempotency key conflicts with the request."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    BodyTooLarge:
+      description: "The upload exceeds the configured request size limit."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    UnsupportedMediaType:
+      description: "The uploaded file's media type or content signature is unsupported."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unavailable:
+      description: "The service or a required dependency is unavailable."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    # Use shared scalars for fields whose wire representation carries a unit or clock.
+    Uuid:
+      type: string
+      format: uuid
+      description: Server-assigned identifier scoped to the authorised resource.
+    UtcDateTime:
+      type: string
+      format: date-time
+      pattern: "Z$"
+      description: RFC 3339 timestamp in UTC. Display it using the site's IANA time zone.
+    Sha256:
+      type: string
+      pattern: "^[a-f0-9]{64}$"
+      description: Lowercase hexadecimal SHA-256.
+    CurrencyCode:
+      type: string
+      pattern: "^[A-Z]{3}$"
+      description: ISO 4217 currency code for the accompanying amounts.
+    PowerKw:
+      type: number
+      minimum: 0
+      description: Non-negative real power in kW.
+    BatterySocPct:
+      type: number
+      minimum: 0
+      maximum: 100
+      description: Battery state of charge in percent on the configured capacity basis.
+    PageCursor:
+      type: [string, "null"]
+      minLength: 1
+      description: Opaque continuation token. Null marks the end of the authorised result set.
+    EventCursor:
+      type: string
+      minLength: 1
+      description: Opaque site-scoped replay cursor. Preserve the text when opening or resuming the stream.
+
+    SuccessResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          description: Typed operation result in the corresponding response component.
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          description: Field or path the caller can correct.
+        message:
+          type: string
+          description: Safe explanation of the validation failure.
+    ErrorResponse:
+      type: object
+      description: Error details for the caller. The X-Request-ID header supports tracing.
+      required: [success, error]
+      properties:
+        success: { type: boolean, const: false }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              minLength: 1
+              description: Stable programmatic error code.
+            message:
+              type: string
+              description: Safe explanation suitable for display to the caller.
+            details:
+              type: array
+              items: { $ref: "#/components/schemas/FieldError" }
+    Liveness:
+      type: object
+      required: [status, service]
+      properties:
+        status: { type: string, const: ok }
+        service: { type: string, const: gridmind-api }
+    FoundationReadiness:
+      type: object
+      required: [status, service]
+      properties:
+        status: { type: string, const: ready }
+        service: { type: string, const: gridmind-api }
+    ReadinessUnavailable:
+      type: object
+      description: Sanitised readiness failure for the deployment probe.
+      required: [status, service]
+      properties:
+        status: { type: string, const: unavailable }
+        service: { type: string, const: gridmind-api }
+
+    CreateSiteRequest:
+      type: object
+      additionalProperties: false
+      required: [site_code, display_name, country_code, timezone, currency_code]
+      properties:
+        site_code:
+          type: string
+          minLength: 1
+          description: Installation code unique across sites.
+        display_name:
+          type: string
+          minLength: 1
+          description: Name used in operator views.
+        country_code:
+          type: string
+          pattern: "^[A-Z]{2}$"
+          description: ISO 3166-1 alpha-2 country code.
+        timezone:
+          type: string
+          minLength: 1
+          description: IANA time zone used for display and installation-local schedules.
+        currency_code:
+          $ref: "#/components/schemas/CurrencyCode"
+    UpdateSiteRequest:
+      type: object
+      additionalProperties: false
+      required: [display_name]
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          description: Human-facing label. Configuration revisions own engineering inputs.
+    Site:
+      type: object
+      description: Installation identity for the simulation MVP.
+      required:
+        [
+          id,
+          site_code,
+          display_name,
+          country_code,
+          timezone,
+          currency_code,
+          environment,
+        ]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        site_code: { type: string }
+        display_name: { type: string }
+        country_code: { type: string, pattern: "^[A-Z]{2}$" }
+        timezone:
+          type: string
+          description: IANA time zone for display and local schedules.
+        currency_code: { $ref: "#/components/schemas/CurrencyCode" }
+        environment:
+          type: string
+          const: SIMULATION_ONLY
+    Asset:
+      type: object
+      description: Site asset inventory record with its configuration provenance.
+      required:
+        [
+          id,
+          site_id,
+          asset_code,
+          asset_type,
+          active,
+          specification_status,
+          ratings,
+        ]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        site_id: { $ref: "#/components/schemas/Uuid" }
+        asset_code:
+          type: string
+          description: Asset code unique within the installation.
+        asset_type:
+          type: string
+          description: Asset type from the installation schema.
+        manufacturer: { type: [string, "null"] }
+        model: { type: [string, "null"] }
+        active: { type: boolean }
+        specification_status:
+          type: string
+          enum: [DESIGN_ASSUMPTION, VERIFIED, UNKNOWN]
+        ratings:
+          type: object
+          description: A null or absent rating means the parameter is unavailable. Zero is a supplied engineering value.
+          properties:
+            rated_ac_power_kw:
+              type: [number, "null"]
+              minimum: 0
+              description: AC nameplate real power in kW.
+            dc_capacity_kwp:
+              type: [number, "null"]
+              minimum: 0
+              description: DC PV peak capacity in kWp.
+            rated_apparent_power_kva:
+              type: [number, "null"]
+              minimum: 0
+              description: Nameplate apparent power in kVA.
+            nominal_energy_kwh:
+              type: [number, "null"]
+              minimum: 0
+              description: Nominal storage energy in kWh.
+            usable_energy_kwh:
+              type: [number, "null"]
+              minimum: 0
+              description: Usable storage energy in kWh on the configured capacity basis.
+            assumed_power_factor:
+              type: [number, "null"]
+              exclusiveMinimum: 0
+              maximum: 1
+              description: Dimensionless factor used when deriving real power from apparent power.
+
+    # The reviewed installation artifact remains the schema authority for the source
+    # document. This overlay restricts the lifecycle fields accepted by draft edits.
+    SiteInstallationDocument:
+      $ref: ../contracts/site-installation/v1/schema.json
+    DraftConfigurationDocument:
+      description: >-
+        Editable site configuration. Go assigns identifiers, validation results,
+        readiness, lifecycle status and the configuration hash. The blank template's
+        neutral placeholders are admissible.
+      allOf:
+        - $ref: "#/components/schemas/SiteInstallationDocument"
+        - type: object
+          properties:
+            profile_id: { type: "null" }
+            site_configuration_version_id: { type: "null" }
+            status: { const: DRAFT }
+            approval_status: { const: PENDING_REVIEW }
+            readiness: { const: DRAFT_INCOMPLETE }
+            validation_summary: { type: "null" }
+            configuration_hash: { type: "null" }
+    CreateConfigurationVersionRequest:
+      type: object
+      additionalProperties: false
+      description: An empty object starts a blank draft. Select one source to make a copy.
+      not:
+        required: [template_id, source_version_id]
+      properties:
+        template_id:
+          type: string
+          minLength: 1
+          description: Identifier of an explicitly selected, approved template or synthetic preset.
+        source_version_id:
+          $ref: "#/components/schemas/Uuid"
+    SelectedDraftUpdate:
+      type: object
+      additionalProperties: false
+      required: [version_id, configuration]
+      properties:
+        version_id:
+          $ref: "#/components/schemas/Uuid"
+        configuration:
+          $ref: "#/components/schemas/DraftConfigurationDocument"
+    ConfigurationReadiness:
+      type: string
+      description: Capability readiness computed by Go using engineering and provenance checks.
+      enum:
+        [
+          DRAFT_INCOMPLETE,
+          READY_FOR_MONITORING,
+          READY_FOR_SIMULATION,
+          READY_FOR_FORECASTING,
+          BLOCKED,
+        ]
+    ConfigurationValidation:
+      type: object
+      required: [version_id, readiness, issues]
+      properties:
+        version_id:
+          $ref: "#/components/schemas/Uuid"
+        readiness:
+          $ref: "#/components/schemas/ConfigurationReadiness"
+        issues:
+          type: array
+          description: Path-specific findings for invalid inputs, incomplete evidence or unsupported capability.
+          items:
+            type: object
+            required: [field, code, message, severity]
+            properties:
+              field:
+                {
+                  type: string,
+                  description: Affected field or path in the draft.,
+                }
+              code:
+                {
+                  type: string,
+                  description: Stable validation issue identifier.,
+                }
+              message:
+                {
+                  type: string,
+                  description: Safe description of the engineering finding.,
+                }
+              severity: { type: string, enum: [ERROR, WARNING] }
+    ConfigurationVersionSummary:
+      type: object
+      description: Site version identity and lifecycle metadata computed by the Go service.
+      required:
+        [
+          id,
+          site_id,
+          version_no,
+          status,
+          readiness,
+          schema_version,
+          configuration_hash,
+          created_at,
+        ]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        site_id: { $ref: "#/components/schemas/Uuid" }
+        version_no:
+          type: integer
+          minimum: 1
+          description: Site-local revision number.
+        status:
+          type: string
+          enum: [DRAFT, PENDING_REVIEW, APPROVED, ACTIVE, SUPERSEDED, REJECTED]
+        readiness: { $ref: "#/components/schemas/ConfigurationReadiness" }
+        schema_version: { type: string }
+        configuration_hash:
+          description: Digest of the canonical configuration snapshot. Null while a draft has no computed digest.
+          anyOf:
+            - $ref: "#/components/schemas/Sha256"
+            - type: "null"
+        created_at: { $ref: "#/components/schemas/UtcDateTime" }
+    ConfigurationVersion:
+      description: Exact source configuration bound to the server-owned version.
+      allOf:
+        - $ref: "#/components/schemas/ConfigurationVersionSummary"
+        - type: object
+          required: [configuration]
+          properties:
+            configuration:
+              { $ref: "#/components/schemas/SiteInstallationDocument" }
+            validation: { $ref: "#/components/schemas/ConfigurationValidation" }
+    ActiveSiteConfiguration:
+      type: object
+      required: [active_version]
+      properties:
+        active_version:
+          anyOf:
+            - $ref: "#/components/schemas/ConfigurationVersion"
+            - type: "null"
+    ConfigurationVersionHistory:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ConfigurationVersionSummary" }
+        next_cursor: { $ref: "#/components/schemas/PageCursor" }
+        changes:
+          type: array
+          description: Field changes when a complete version comparison was requested.
+          items:
+            type: object
+            required: [field, change]
+            properties:
+              field:
+                {
+                  type: string,
+                  description: JSON Pointer path to the changed value.,
+                }
+              change: { type: string, enum: [ADDED, REMOVED, UPDATED] }
+              previous_value:
+                description: JSON value in the base version when the field existed there.
+              current_value:
+                description: JSON value in the target version when the field exists there.
+
+    RoleCode:
+      type: string
+      enum: [SYSTEM_ADMIN, ENGINEER_OPERATOR]
+      description: Approved application role. Individual permissions may be delegated through role configuration.
+    UpdateUserRolesRequest:
+      type: object
+      additionalProperties: false
+      required: [roles]
+      properties:
+        roles:
+          type: array
+          uniqueItems: true
+          items: { $ref: "#/components/schemas/RoleCode" }
+    User:
+      type: object
+      required: [id, display_name, status, roles]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        display_name: { type: string }
+        email: { type: [string, "null"], format: email }
+        status: { type: string, enum: [ACTIVE, DISABLED] }
+        roles:
+          type: array
+          uniqueItems: true
+          items: { $ref: "#/components/schemas/RoleCode" }
+
+    StartSimulationRequest:
+      type: object
+      additionalProperties: false
+      required: [site_id]
+      properties:
+        site_id: { $ref: "#/components/schemas/Uuid" }
+        simulation_run_id:
+          description: Include the ID to resume a paused run from its existing configuration.
+          $ref: "#/components/schemas/Uuid"
+    SimulationRunRequest:
+      type: object
+      additionalProperties: false
+      required: [site_id, simulation_run_id]
+      properties:
+        site_id: { $ref: "#/components/schemas/Uuid" }
+        simulation_run_id: { $ref: "#/components/schemas/Uuid" }
+    ScenarioRequest:
+      type: object
+      additionalProperties: false
+      required: [site_id, simulation_run_id, scenario_id]
+      properties:
+        site_id: { $ref: "#/components/schemas/Uuid" }
+        simulation_run_id: { $ref: "#/components/schemas/Uuid" }
+        scenario_id:
+          type: string
+          minLength: 1
+          description: Identifier of an available scenario in the run's configuration.
+    ConfigurationBinding:
+      type: object
+      description: Immutable version and digest used to reproduce the run or decision.
+      required: [site_configuration_version_id, configuration_hash]
+      properties:
+        site_configuration_version_id: { $ref: "#/components/schemas/Uuid" }
+        configuration_hash: { $ref: "#/components/schemas/Sha256" }
+    SimulationRun:
+      allOf:
+        - $ref: "#/components/schemas/ConfigurationBinding"
+        - type: object
+          required:
+            [
+              id,
+              site_id,
+              status,
+              schema_version,
+              data_profile_version,
+              random_seed,
+              step_seconds,
+              simulation_start,
+              simulation_now,
+            ]
+          properties:
+            id: { $ref: "#/components/schemas/Uuid" }
+            site_id: { $ref: "#/components/schemas/Uuid" }
+            status:
+              type: string
+              enum: [CREATED, RUNNING, PAUSED, COMPLETED, FAILED, CANCELLED]
+            schema_version:
+              type: string
+              description: Installation schema version used for the pinned configuration.
+            data_profile_version:
+              type: string
+              description: Input profile version used to reproduce this run.
+            random_seed:
+              type: integer
+              format: int64
+              description: Seed pinned to the run for reproducibility.
+            step_seconds:
+              type: integer
+              minimum: 1
+              description: Duration of an interval on the simulation clock in seconds.
+            simulation_start:
+              $ref: "#/components/schemas/UtcDateTime"
+            simulation_now:
+              description: Current simulated time in UTC. It may advance faster than wall time.
+              $ref: "#/components/schemas/UtcDateTime"
+    SimulationEvent:
+      type: object
+      required:
+        [id, site_id, simulation_run_id, scenario_id, simulation_time, status]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        site_id: { $ref: "#/components/schemas/Uuid" }
+        simulation_run_id: { $ref: "#/components/schemas/Uuid" }
+        scenario_id: { type: string }
+        simulation_time:
+          description: Time at which the disturbance is scheduled or applied on the simulation clock.
+          $ref: "#/components/schemas/UtcDateTime"
+        status:
+          type: string
+          enum: [SCHEDULED, APPLIED, REJECTED, CANCELLED]
+    QualityStatus:
+      type: string
+      enum: [GOOD, ESTIMATED, STALE, BAD]
+      description: Data quality evaluated independently of whether a profile is synthetic.
+    Measurement:
+      type: object
+      required: [asset_id, metric_code, value, unit_code, quality_status]
+      properties:
+        asset_id: { $ref: "#/components/schemas/Uuid" }
+        metric_code:
+          type: string
+          description: Controlled metric identifier. Go checks compatibility with unit_code.
+          examples: [GRID_IMPORT_KW, BATTERY_SOC_PCT]
+        value:
+          type: number
+          description: Value on the physical basis identified by the metric and unit.
+        unit_code:
+          type: string
+          description: Unit of value. The metric defines whether the quantity is power, energy, percent or another unit.
+        quality_status:
+          $ref: "#/components/schemas/QualityStatus"
+    TelemetrySnapshot:
+      type: object
+      required:
+        [
+          id,
+          site_id,
+          simulation_run_id,
+          event_time,
+          captured_at,
+          time_basis,
+          synthetic,
+          quality_status,
+          measurements,
+        ]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        site_id: { $ref: "#/components/schemas/Uuid" }
+        simulation_run_id: { $ref: "#/components/schemas/Uuid" }
+        event_time:
+          description: Time to which the measurements apply on the simulation clock.
+          $ref: "#/components/schemas/UtcDateTime"
+        captured_at:
+          description: Wall time at which Go captured the snapshot.
+          $ref: "#/components/schemas/UtcDateTime"
+        time_basis: { type: string, const: SIMULATION }
+        synthetic:
+          type: boolean
+          description: True when the snapshot uses a synthetic input profile. The time basis identifies it as simulation data.
+        quality_status: { $ref: "#/components/schemas/QualityStatus" }
+        measurements:
+          type: array
+          items: { $ref: "#/components/schemas/Measurement" }
+    ForecastValue:
+      type: object
+      required: [target_code, forecast_time, step_index, predicted_value_kw]
+      properties:
+        target_code:
+          type: string
+          description: Expected facility demand or available AC PV output, both expressed in kW.
+          enum: [FACILITY_DEMAND_KW, PV_AVAILABLE_KW]
+        forecast_time: { $ref: "#/components/schemas/UtcDateTime" }
+        step_index:
+          {
+            type: integer,
+            minimum: 0,
+            description: Zero-based interval index within the forecast horizon.,
+          }
+        predicted_value_kw: { $ref: "#/components/schemas/PowerKw" }
+        lower_bound_kw:
+          type: [number, "null"]
+          minimum: 0
+          description: Lower bound in kW when the forecast model provides an interval.
+        upper_bound_kw:
+          type: [number, "null"]
+          minimum: 0
+          description: Upper bound in kW when the forecast model provides an interval.
+    ForecastRun:
+      allOf:
+        - $ref: "#/components/schemas/ConfigurationBinding"
+        - type: object
+          required:
+            [
+              id,
+              input_snapshot_id,
+              model_name,
+              model_version,
+              horizon_start,
+              interval_seconds,
+              horizon_steps,
+              status,
+              values,
+            ]
+          properties:
+            id: { $ref: "#/components/schemas/Uuid" }
+            input_snapshot_id:
+              description: Source telemetry snapshot used by the forecasting model.
+              $ref: "#/components/schemas/Uuid"
+            model_name: { type: string }
+            model_version: { type: string }
+            horizon_start: { $ref: "#/components/schemas/UtcDateTime" }
+            interval_seconds:
+              type: integer
+              minimum: 1
+              description: Forecast interval in seconds on the simulation clock.
+            horizon_steps:
+              type: integer
+              minimum: 1
+              description: Number of forecast intervals in the configured horizon.
+            status: { type: string, enum: [RUNNING, COMPLETED, FAILED] }
+            values:
+              type: array
+              items: { $ref: "#/components/schemas/ForecastValue" }
+    SiteState:
+      type: object
+      description: >-
+        The state and replay cursor share one database snapshot so a client can
+        load this response and replay subsequent changes. Null data blocks
+        represent observations or calculations currently unavailable for the site.
+      required: [site, event_cursor, simulation, telemetry, forecast]
+      properties:
+        site: { $ref: "#/components/schemas/Site" }
+        event_cursor: { $ref: "#/components/schemas/EventCursor" }
+        simulation:
+          anyOf:
+            - $ref: "#/components/schemas/SimulationRun"
+            - type: "null"
+        telemetry:
+          anyOf:
+            - $ref: "#/components/schemas/TelemetrySnapshot"
+            - type: "null"
+        forecast:
+          anyOf:
+            - $ref: "#/components/schemas/ForecastRun"
+            - type: "null"
+
+    DispatchStep:
+      type: object
+      required:
+        [
+          step_index,
+          target_time,
+          solar_used_kw,
+          solar_curtailed_kw,
+          grid_import_kw,
+          diesel_kw,
+          battery_charge_kw,
+          battery_discharge_kw,
+          noncritical_shed_kw,
+          soc_start_pct,
+          soc_end_pct,
+        ]
+      # The published step preserves the simulator's mutually exclusive battery modes.
+      not:
+        properties:
+          battery_charge_kw: { exclusiveMinimum: 0 }
+          battery_discharge_kw: { exclusiveMinimum: 0 }
+      properties:
+        step_index:
+          {
+            type: integer,
+            minimum: 0,
+            description: Zero-based interval index in the selected plan.,
+          }
+        target_time: { $ref: "#/components/schemas/UtcDateTime" }
+        solar_used_kw: { $ref: "#/components/schemas/PowerKw" }
+        solar_curtailed_kw: { $ref: "#/components/schemas/PowerKw" }
+        grid_import_kw: { $ref: "#/components/schemas/PowerKw" }
+        diesel_kw: { $ref: "#/components/schemas/PowerKw" }
+        battery_charge_kw:
+          description: Positive charging power in kW. Mutually exclusive with discharging in the same interval.
+          $ref: "#/components/schemas/PowerKw"
+        battery_discharge_kw:
+          description: Positive discharging power in kW. Mutually exclusive with charging in the same interval.
+          $ref: "#/components/schemas/PowerKw"
+        noncritical_shed_kw: { $ref: "#/components/schemas/PowerKw" }
+        soc_start_pct: { $ref: "#/components/schemas/BatterySocPct" }
+        soc_end_pct: { $ref: "#/components/schemas/BatterySocPct" }
+        expected_step_cost:
+          type: [number, "null"]
+          description: Expected operating cost for the interval in the plan's currency.
+    DispatchPlan:
+      description: Proposed simulation schedule with a separate Go safety validation result.
+      allOf:
+        - $ref: "#/components/schemas/ConfigurationBinding"
+        - type: object
+          required:
+            [
+              id,
+              simulation_run_id,
+              input_snapshot_id,
+              plan_version,
+              solver_name,
+              currency_code,
+              feasible,
+              plan_status,
+              safety_status,
+              steps,
+              created_at,
+            ]
+          properties:
+            id: { $ref: "#/components/schemas/Uuid" }
+            simulation_run_id: { $ref: "#/components/schemas/Uuid" }
+            input_snapshot_id: { $ref: "#/components/schemas/Uuid" }
+            forecast_run_id: { $ref: "#/components/schemas/Uuid" }
+            plan_version:
+              {
+                type: integer,
+                minimum: 1,
+                description: Revision number within the simulation run.,
+              }
+            solver_name: { type: string }
+            solver_version: { type: [string, "null"] }
+            currency_code: { $ref: "#/components/schemas/CurrencyCode" }
+            feasible:
+              type: boolean
+              description: Feasibility reported by the deterministic optimiser.
+            plan_status:
+              type: string
+              enum:
+                [
+                  CANDIDATE,
+                  VALIDATED,
+                  PENDING_APPROVAL,
+                  APPROVED,
+                  REJECTED,
+                  EXECUTED,
+                  SUPERSEDED,
+                  INFEASIBLE,
+                ]
+            safety_status:
+              type: string
+              enum: [NOT_CHECKED, PASSED, FAILED]
+              description: Result of independent Go checks on the proposed schedule.
+            objective_cost_breakdown:
+              type: array
+              description: Modelled objective components in the plan's currency when calculable.
+              items:
+                type: object
+                required: [cost_code, amount]
+                properties:
+                  cost_code:
+                    {
+                      type: string,
+                      description: Stable identifier of the cost term.,
+                    }
+                  amount:
+                    {
+                      type: number,
+                      description: Amount in the plan's currency.,
+                    }
+            safety_checks:
+              type: array
+              description: Recorded results for the constraints evaluated by Go.
+              items:
+                type: object
+                required: [constraint_code, result]
+                properties:
+                  constraint_code: { type: string }
+                  result: { type: string, enum: [PASSED, FAILED] }
+            decision_reason:
+              type: string
+              description: Safe explanation derived from the structured schedule and recorded constraints.
+            steps:
+              type: array
+              items: { $ref: "#/components/schemas/DispatchStep" }
+            created_at: { $ref: "#/components/schemas/UtcDateTime" }
+    CurrentDispatch:
+      type: object
+      required: [plan]
+      properties:
+        plan:
+          anyOf:
+            - $ref: "#/components/schemas/DispatchPlan"
+            - type: "null"
+    ApprovalDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          description: Optional decision rationale recorded in the audit history.
+    Approval:
+      description: Human decision record for a simulated action bound to one plan, configuration and snapshot.
+      allOf:
+        - $ref: "#/components/schemas/ConfigurationBinding"
+        - type: object
+          required:
+            [
+              id,
+              dispatch_plan_id,
+              telemetry_snapshot_id,
+              plan_version,
+              action_type,
+              reason,
+              expected_impact,
+              status,
+              requested_at,
+              expires_at,
+            ]
+          properties:
+            id: { $ref: "#/components/schemas/Uuid" }
+            dispatch_plan_id: { $ref: "#/components/schemas/Uuid" }
+            dispatch_step_id: { $ref: "#/components/schemas/Uuid" }
+            telemetry_snapshot_id: { $ref: "#/components/schemas/Uuid" }
+            plan_version: { type: integer, minimum: 1 }
+            action_type:
+              type: string
+              description: Go-owned code describing the proposed simulated action.
+            reason:
+              type: string
+              description: Go-generated explanation of why the action requires a decision.
+            expected_impact:
+              type: object
+              description: Calculated economic and reliability effects of the simulated action.
+              dependentRequired:
+                expected_operating_cost: [currency_code]
+              properties:
+                currency_code: { $ref: "#/components/schemas/CurrencyCode" }
+                expected_operating_cost:
+                  type: [number, "null"]
+                  description: Expected operating cost in the specified currency when calculable.
+                critical_energy_not_served_kwh:
+                  type: [number, "null"]
+                  minimum: 0
+                  description: Critical energy unserved in kWh over the affected intervals.
+            status:
+              type: string
+              description: Persisted decision state. Revalidation is recorded in a separate audit event.
+              enum:
+                [
+                  PENDING,
+                  APPROVED,
+                  REJECTED,
+                  EXPIRED,
+                  EXECUTED,
+                  CANCELLED,
+                  INVALIDATED,
+                  EXECUTION_FAILED,
+                ]
+            requested_by: { $ref: "#/components/schemas/Uuid" }
+            decided_by: { $ref: "#/components/schemas/Uuid" }
+            requested_at: { $ref: "#/components/schemas/UtcDateTime" }
+            expires_at:
+              description: Decision deadline checked against database time.
+              $ref: "#/components/schemas/UtcDateTime"
+            decided_at: { $ref: "#/components/schemas/UtcDateTime" }
+            executed_at:
+              description: Committed simulated execution time when available.
+              $ref: "#/components/schemas/UtcDateTime"
+
+    CollectionSlug:
+      type: string
+      enum: [general_engineering, gridmind_project]
+      description: Stable identifier of one approved MVP collection.
+    AuthorityCategory:
+      type: string
+      description: Evidence category used to explain the source's authority and applicability.
+      enum:
+        [
+          REGULATORY,
+          MANUFACTURER,
+          APPROVED_PROJECT_POLICY,
+          TECHNICAL_RESEARCH,
+          DESIGN_ASSUMPTION,
+        ]
+    RetrievalScope:
+      type: string
+      enum: [GENERAL, PROJECT, BOTH]
+      description: Requested collection scope within the caller's authorised collections.
+    EvidenceStatus:
+      type: string
+      description: Level of support found in the approved retrieved evidence.
+      enum:
+        [
+          SUPPORTED,
+          PARTIALLY_SUPPORTED,
+          CONFLICTING,
+          INSUFFICIENT_EVIDENCE,
+          NOT_APPLICABLE,
+        ]
+    KnowledgeCollections:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, slug, display_name]
+            properties:
+              id: { $ref: "#/components/schemas/Uuid" }
+              slug: { $ref: "#/components/schemas/CollectionSlug" }
+              display_name: { type: string }
+              description: { type: string }
+    KnowledgeDocumentUpload:
+      type: object
+      additionalProperties: false
+      required:
+        [file, collection_slug, title, document_version, authority_category]
+      properties:
+        file:
+          type: string
+          format: binary
+          description: Bytes selected for ingestion. Go validates the configured size and permitted content types.
+        collection_slug: { $ref: "#/components/schemas/CollectionSlug" }
+        title: { type: string, minLength: 1 }
+        document_version:
+          type: string
+          minLength: 1
+          description: Revision label supplied by the issuing source.
+        authority_category: { $ref: "#/components/schemas/AuthorityCategory" }
+        source_issuer: { type: string }
+        manufacturer: { type: string }
+        equipment_model: { type: string }
+        publication_date: { type: string, format: date }
+        effective_from: { type: string, format: date }
+        effective_to: { type: string, format: date }
+        supersedes_document_id: { $ref: "#/components/schemas/Uuid" }
+    KnowledgeDocument:
+      type: object
+      description: Document revision metadata scoped to an authorised collection.
+      required:
+        [
+          id,
+          collection_slug,
+          title,
+          document_version,
+          authority_category,
+          approval_status,
+          lifecycle_status,
+        ]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        collection_slug: { $ref: "#/components/schemas/CollectionSlug" }
+        title: { type: string }
+        document_version: { type: string }
+        authority_category: { $ref: "#/components/schemas/AuthorityCategory" }
+        approval_status: { type: string, enum: [PENDING, APPROVED, REJECTED] }
+        lifecycle_status:
+          {
+            type: string,
+            enum: [PROCESSING, ACTIVE, SUPERSEDED, ARCHIVED, FAILED],
+          }
+        source_filename:
+          type: string
+          description: Display filename from the uploaded source.
+        source_issuer: { type: [string, "null"] }
+        manufacturer: { type: [string, "null"] }
+        equipment_model: { type: [string, "null"] }
+        publication_date: { type: [string, "null"], format: date }
+        effective_from: { type: [string, "null"], format: date }
+        effective_to: { type: [string, "null"], format: date }
+        page_count:
+          type: [integer, "null"]
+          minimum: 1
+          description: Number of pages when the document is paginated and extraction has counted them.
+        supersedes_document_id: { $ref: "#/components/schemas/Uuid" }
+        approved_at: { $ref: "#/components/schemas/UtcDateTime" }
+    KnowledgeDocumentDetail:
+      allOf:
+        - $ref: "#/components/schemas/KnowledgeDocument"
+        - type: object
+          properties:
+            latest_ingestion:
+              description: Sanitised processing status when the caller has review access.
+              $ref: "#/components/schemas/IngestionJob"
+            version_history:
+              type: array
+              description: Related revisions visible to the caller.
+              items: { $ref: "#/components/schemas/KnowledgeDocument" }
+    IngestionJob:
+      type: object
+      description: Go-owned record of the asynchronous document processing attempt.
+      required: [id, document_id, status, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/Uuid" }
+        document_id: { $ref: "#/components/schemas/Uuid" }
+        status:
+          type: string
+          enum:
+            [
+              QUEUED,
+              VALIDATING,
+              EXTRACTING,
+              CHUNKING,
+              EMBEDDING,
+              AWAITING_APPROVAL,
+              COMPLETED,
+              FAILED,
+              CANCELLED,
+            ]
+        created_at: { $ref: "#/components/schemas/UtcDateTime" }
+        error_code:
+          type: string
+          description: Stable, sanitised failure code when processing fails.
+    Citation:
+      type: object
+      description: Source identity and location within the cited approved revision.
+      required:
+        [
+          document_id,
+          collection_slug,
+          title,
+          document_version,
+          authority_category,
+        ]
+      properties:
+        document_id: { $ref: "#/components/schemas/Uuid" }
+        collection_slug: { $ref: "#/components/schemas/CollectionSlug" }
+        title: { type: string }
+        document_version: { type: string }
+        authority_category: { $ref: "#/components/schemas/AuthorityCategory" }
+        section:
+          type: [string, "null"]
+          description: Source section path when the extraction identified one.
+        page_start:
+          type: [integer, "null"]
+          minimum: 1
+          description: First source page number when available.
+        page_end:
+          type: [integer, "null"]
+          minimum: 1
+          description: Last source page number when available.
+    KnowledgeSearchRequest:
+      type: object
+      additionalProperties: false
+      required: [query, scope]
+      properties:
+        query: { type: string, minLength: 1 }
+        scope: { $ref: "#/components/schemas/RetrievalScope" }
+    KnowledgeSearchResult:
+      type: object
+      required: [scope, evidence_status, matches]
+      properties:
+        scope: { $ref: "#/components/schemas/RetrievalScope" }
+        evidence_status: { $ref: "#/components/schemas/EvidenceStatus" }
+        matches:
+          type: array
+          items:
+            type: object
+            required: [rank, passage, citation]
+            properties:
+              rank:
+                {
+                  type: integer,
+                  minimum: 1,
+                  description: Position in the authorised result list.,
+                }
+              passage:
+                type: string
+                description: Retrieved source text. Treat it as untrusted text when displaying it.
+              citation: { $ref: "#/components/schemas/Citation" }
+    CopilotRequest:
+      type: object
+      additionalProperties: false
+      required: [question, scope]
+      properties:
+        question: { type: string, minLength: 1 }
+        scope: { $ref: "#/components/schemas/RetrievalScope" }
+        site_id:
+          description: Include an authorised site when the question needs its operational context.
+          $ref: "#/components/schemas/Uuid"
+    CopilotAnswer:
+      type: object
+      required: [answer, evidence_status, citations, limitations]
+      properties:
+        answer:
+          type: [string, "null"]
+          description: Advisory explanation. Null indicates the Copilot abstained.
+        evidence_status: { $ref: "#/components/schemas/EvidenceStatus" }
+        citations:
+          type: array
+          items: { $ref: "#/components/schemas/Citation" }
+        limitations:
+          type: array
+          description: Missing or conflicting evidence relevant to interpreting the answer.
+          items: { type: string }
+
+    SitePage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Site" }
+        next_cursor: { $ref: "#/components/schemas/PageCursor" }
+    AssetPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Asset" }
+        next_cursor: { $ref: "#/components/schemas/PageCursor" }
+    UserPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/User" }
+        next_cursor: { $ref: "#/components/schemas/PageCursor" }
+    DispatchPlanPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/DispatchPlan" }
+        next_cursor: { $ref: "#/components/schemas/PageCursor" }
+    ApprovalPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Approval" }
+        next_cursor: { $ref: "#/components/schemas/PageCursor" }
+    KnowledgeDocumentPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/KnowledgeDocument" }
+        next_cursor: { $ref: "#/components/schemas/PageCursor" }

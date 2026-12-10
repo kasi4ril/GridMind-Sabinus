@@ -4,7 +4,7 @@ PYTHON_SERVICE := services/python-compute
 PYTHON := $(PYTHON_SERVICE)/.venv/bin/python
 PYTHON_CONSTRAINTS := $(PYTHON_SERVICE)/constraints.txt
 PYTHON_CONFIG := $(PYTHON_SERVICE)/pyproject.toml
-PYTHON_SOURCES := $(PYTHON_SERVICE)/app $(PYTHON_SERVICE)/tests scripts tests/tooling
+PYTHON_SOURCES := $(PYTHON_SERVICE)/app $(PYTHON_SERVICE)/tests scripts tests/tooling tests/contracts
 GRIDMIND_PYTHON ?= python3
 GRIDMIND_DOCKER ?= docker
 GRIDMIND_DOCKER_SOCKET ?= /var/run/docker.sock
@@ -106,7 +106,7 @@ validate-configs:
 	$(PYTHON) scripts/validate_configs.py
 
 contracts-check: validate-configs
-	@printf 'Public API and private compute contract checks become available in T02.\n'
+	$(PYTHON) -m pytest -q tests/contracts
 
 build: css-build
 	mkdir -p build/go build/python
