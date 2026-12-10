@@ -21,25 +21,12 @@ Before making changes, read:
 Follow the task sequence in `projectplan.md`. Do not skip tasks or introduce
 unapproved scope changes.
 
-## 3. Verified development environment
+## 3. Development environment
 
-Versions observed during the original environment review:
-
-| Tool | Observed version |
-|---|---|
-| Go | 1.26.8 |
-| Python | 3.14.4 |
-| Node.js | 22.23.2 |
-| npm | 10.9.8 |
-| Docker | 29.10.0 |
-| pip | 25.1.1 |
-| PostgreSQL client (`psql`) | Not installed |
-
-These are environment observations. Dependency compatibility must be
-verified when each task introduces its dependencies.
-
-Docker commands on the original development machine currently require
-`sudo`. This may differ on other machines.
+Install the runtimes in `go.mod`, `.python-version`, and `.node-version`,
+along with GNU Make and npm. See the [toolchain guide](../architecture/toolchain.md)
+for the verified versions. Use Docker Engine and Compose v2 for the local
+database. The database check runs `psql` inside the container.
 
 ## 4. Repository setup
 
@@ -48,12 +35,14 @@ Clone the repository:
     git clone https://github.com/kasi4ril/GridMind-Sabinus.git
     cd GridMind-Sabinus
 
-Create local configuration:
+Install the locked dependencies and initialise a local environment file:
 
-    cp .env.example .env
+    make bootstrap
+    make check-offline
 
-Replace placeholder values in `.env` with credentials generated for the
-local environment.
+Bootstrap preserves an existing `.env`. Set local database passwords before
+starting PostgreSQL. The offline checks cover formatting, lint, schema and
+profile validation, unit tests, and the Go, Python, and frontend builds.
 
 Security requirements:
 
@@ -91,19 +80,19 @@ Format Go source:
 
 Run tests:
 
-    go test -count=1 ./...
+    go test -count=1 ./cmd/... ./internal/...
 
 Run Go static analysis:
 
-    go vet ./...
+    go vet ./cmd/... ./internal/...
 
 Run the configured linter:
 
-    "$(go env GOPATH)/bin/golangci-lint" run
+    "$(go env GOPATH)/bin/golangci-lint" run ./cmd/... ./internal/...
 
 Build all Go packages:
 
-    go build ./...
+    go build ./cmd/... ./internal/...
 
 Check patch whitespace:
 
@@ -133,24 +122,39 @@ signals and attempts a bounded graceful shutdown.
 
 ## 8. Python and frontend
 
-The Python computational service and frontend are separate foundation
-tasks. Their setup and execution instructions will be documented after
-those tasks have been implemented and verified.
+The private compute service is under `services/python-compute/`. Run it on
+loopback after bootstrap:
 
-Do not assume forecasting, optimisation, RAG, LLM integration, or interactive
-frontend features are available merely because their planned package
-directories or architectural descriptions exist.
+    cd services/python-compute
+    ./.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+
+Inspect its process logs in that terminal and check `/healthz` and `/readyz`
+on port `8001`. Stop it with `Ctrl+C`. The service's purpose and checks are
+described in the [toolchain guide](../architecture/toolchain.md).
+
+The HTML page shells, CSS and JavaScript modules are under `static/`. From the
+root, run `npm run css:watch` while editing or `npm run css:build` for a minified
+artifact. `npm test` builds and checks the shared assets. The Go application
+will serve the integrated frontend in a later milestone.
 
 ## 9. Database and local infrastructure
 
-Local PostgreSQL infrastructure, including compatibility checks for
-TimescaleDB and pgvector, belongs to T01.5.
+From the repository root, launch PostgreSQL, query both extensions, and run the
+offline fixture checks:
 
-The PostgreSQL command-line client (`psql`) was not installed during the
-original environment review. Database setup and verification instructions
-will be added when the local infrastructure task is completed.
+    make dev-up db-check
+    make validate-configs
 
-Do not assume a database is running or invent database setup commands.
+On the development machine where Docker uses interactive sudo, pass
+`GRIDMIND_DOCKER='sudo docker'` to the Make command. Inspect the database process
+with `docker compose logs postgres` using the same Docker access. Run
+`make dev-down` to stop the service and preserve its local data volume.
+
+The [database verification record](../database/local-extension-compatibility.md)
+contains the image pin and current PostgreSQL and extension evidence. Canonical
+site configuration files are under `config/`, the schema is under
+`contracts/site-installation/v1/`, and the synthetic profile library is under
+`data/synthetic_profiles/`.
 
 ## 10. Engineering workflow
 

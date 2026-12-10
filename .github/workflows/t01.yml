@@ -1,0 +1,99 @@
+name: T01 foundation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  toolchains:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: services/python-compute/constraints.txt
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Bootstrap the pinned tools and dependencies
+        run: make bootstrap
+      - name: Run format, lint, tests, builds and configuration validation
+        run: make check-offline
+      - name: Verify reproducible frontend CSS
+        run: |
+          cp static/css/app.css "$RUNNER_TEMP/gridmind-app.css"
+          make css-build
+          cmp "$RUNNER_TEMP/gridmind-app.css" static/css/app.css
+
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify both extensions in a fresh local database
+        run: |
+          POSTGRES_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          GRIDMIND_APP_PASSWORD="$(openssl rand -hex 24)"
+          printf '::add-mask::%s\n' "$POSTGRES_ADMIN_PASSWORD" "$GRIDMIND_APP_PASSWORD"
+          export POSTGRES_ADMIN_PASSWORD GRIDMIND_APP_PASSWORD
+          trap 'make dev-down' EXIT
+          make dev-up
+          make test-integration
+
+  repository:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check tracked files and ignored configuration
+        run: |
+          git check-ignore --no-index --quiet .env
+          python3 - <<'PY'
+          import os
+          import subprocess
+          from pathlib import PurePosixPath
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+          for item in filter(None, tracked):
+              path = PurePosixPath(os.fsdecode(item))
+              env_file = path.name == ".env" or path.name.startswith(".env.")
+              if env_file and not path.name.endswith(".example"):
+                  raise SystemExit(f"Unapproved environment file: {path}")
+              if any(part in {".venv", "node_modules", "__pycache__"} for part in path.parts):
+                  raise SystemExit(f"Generated dependency or cache file: {path}")
+              if path.as_posix() == "static/css/app.css":
+                  raise SystemExit(f"Generated Tailwind stylesheet: {path}")
+          PY
+      - name: Scan repository history for secrets
+        run: |
+          gridmind_archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$gridmind_archive"
+          printf '%s  %s\n' \
+            551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb "$gridmind_archive" \
+            | sha256sum --check --status
+          tar -xzf "$gridmind_archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner .

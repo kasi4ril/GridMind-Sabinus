@@ -1,0 +1,628 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/site-installation-config-v1.0.json",
+  "title": "GridMind Site Installation Configuration",
+  "description": "Installation-relative configuration. Values are site-specific; readiness and hashes are server-computed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_kind",
+    "site",
+    "utility_connection",
+    "assets",
+    "load_groups",
+    "tariff_schedules",
+    "fuel_price_schedules",
+    "operating_policy",
+    "simulation_profile",
+    "provenance_registry"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "profile_kind": {
+      "const": "SITE_INSTALLATION_CONFIGURATION"
+    },
+    "profile_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "site_configuration_version_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "PENDING_REVIEW",
+        "APPROVED",
+        "ACTIVE",
+        "SUPERSEDED",
+        "REJECTED"
+      ]
+    },
+    "approval_status": {
+      "enum": [
+        "PENDING_REVIEW",
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "readiness": {
+      "enum": [
+        "DRAFT_INCOMPLETE",
+        "READY_FOR_MONITORING",
+        "READY_FOR_SIMULATION",
+        "READY_FOR_FORECASTING",
+        "BLOCKED"
+      ]
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "site_code",
+        "display_name",
+        "country_code",
+        "timezone",
+        "environment"
+      ],
+      "properties": {
+        "site_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "display_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "country_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "address_or_area": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timezone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "latitude_deg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude_deg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -180,
+          "maximum": 180
+        },
+        "environment": {
+          "enum": [
+            "SIMULATION_ONLY",
+            "PHYSICAL_MONITORING_FUTURE",
+            "PHYSICAL_CONTROL_FUTURE"
+          ]
+        },
+        "connection_voltage_level": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "LOW_VOLTAGE",
+            "MEDIUM_VOLTAGE",
+            "OTHER",
+            null
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "utility_connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "distribution_company": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "feeder_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "customer_category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tariff_band": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phase_configuration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nominal_voltage_line_to_line_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "nominal_voltage_line_to_neutral_v": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "nominal_frequency_hz": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "import_capacity_kw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "export_permitted": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "export_limit_kw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "meter_or_pcc_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outage_profile_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      }
+    },
+    "load_groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/loadGroup"
+      }
+    },
+    "tariff_schedules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tariff"
+      }
+    },
+    "fuel_price_schedules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fuelPrice"
+      }
+    },
+    "operating_policy": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "simulation_profile": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "provenance_registry": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/provenance"
+      }
+    },
+    "validation_summary": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "configuration_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-fA-F0-9]{64}$"
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_code",
+        "asset_type",
+        "specification_status"
+      ],
+      "properties": {
+        "asset_code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset_type": {
+          "enum": [
+            "PV_ARRAY",
+            "PV_INVERTER",
+            "BATTERY",
+            "BATTERY_PCS",
+            "DIESEL_GENERATOR",
+            "GRID_CONNECTION",
+            "TRANSFORMER",
+            "UPS",
+            "METER",
+            "OTHER"
+          ]
+        },
+        "manufacturer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quantity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "ratings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "boolean",
+              "string",
+              "number",
+              "null"
+            ]
+          }
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "object"
+        },
+        "specification_status": {
+          "enum": [
+            "OWNER_INPUT",
+            "DESIGN_ASSUMPTION",
+            "SOURCED_CANDIDATE",
+            "VERIFIED",
+            "UNKNOWN"
+          ]
+        }
+      }
+    },
+    "loadGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "load_code",
+        "priority",
+        "critical"
+      ],
+      "properties": {
+        "load_code": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "priority": {
+          "enum": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ]
+        },
+        "critical": {
+          "type": "boolean"
+        },
+        "peak_demand_kw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "average_demand_kw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "shed_allowed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "deferrable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "profile_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance": {
+          "type": "object"
+        }
+      }
+    },
+    "tariff": {
+      "type": "object",
+      "required": [
+        "tariff_type",
+        "currency_code",
+        "effective_from",
+        "rate_periods"
+      ],
+      "properties": {
+        "provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "customer_category": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tariff_type": {
+          "enum": [
+            "FLAT",
+            "TIME_OF_USE",
+            "TIERED",
+            "DEMAND_CHARGE",
+            "CUSTOM"
+          ]
+        },
+        "currency_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "effective_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "rate_periods": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "fuelPrice": {
+      "type": "object",
+      "required": [
+        "fuel_type",
+        "price",
+        "currency_code",
+        "unit_code",
+        "effective_from"
+      ],
+      "properties": {
+        "fuel_type": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency_code": {
+          "type": "string"
+        },
+        "unit_code": {
+          "type": "string"
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "effective_to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "field_path",
+        "provenance_type",
+        "verification_status"
+      ],
+      "properties": {
+        "field_path": {
+          "type": "string"
+        },
+        "provenance_type": {
+          "enum": [
+            "OWNER_INPUT",
+            "MANUFACTURER_DATASHEET",
+            "SITE_SURVEY",
+            "UTILITY_BILL",
+            "REGULATORY_REFERENCE",
+            "ENGINEER_MEASUREMENT",
+            "SYNTHETIC_ASSUMPTION",
+            "DERIVED"
+          ]
+        },
+        "verification_status": {
+          "enum": [
+            "UNVERIFIED",
+            "REVIEWED",
+            "VERIFIED",
+            "UNKNOWN"
+          ]
+        },
+        "source_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "document_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "page_or_section": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entered_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effective_from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sensitivity_min": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sensitivity_max": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

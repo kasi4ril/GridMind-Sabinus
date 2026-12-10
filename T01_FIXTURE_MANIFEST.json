@@ -1,0 +1,43 @@
+{
+  "manifest_version": "1.0",
+  "project": "GridMind-Sabinus",
+  "project_plan_version": "2.4-draft",
+  "task": "T01",
+  "profile_site_code": "ABJ-COMM-SIM-001",
+  "profile_revision": "1.1",
+  "classification": "SYNTHETIC_NOT_MEASURED",
+  "approval_scope": "SIMULATION_ONLY",
+  "validation": {
+    "json_schema_errors_profile": 0,
+    "json_schema_errors_blank_template": 0,
+    "cross_field_checks": 23,
+    "cross_field_failures": 0
+  },
+  "canonical_profile_json_sha256": "e8b8fdce9e45c4926e709782db41734aac7bf8ede70d791b63c408a216bdc08d",
+  "artifacts": [
+    {
+      "source": "site_installation_configuration.schema.json",
+      "sha256": "23f84ebe64a50d0e0f50293b1cc652c263480cee94ee58f666bcfda8be50d1f9"
+    },
+    {
+      "source": "T00_installation_profile_template_v1.0.yaml",
+      "sha256": "6e67fa505f04ff5f71f2117300475b95b5f56c1ec1bbd99d25f29e27dd0a914c"
+    },
+    {
+      "source": "T00_abuja_synthetic_site_profile_v1.1.yaml",
+      "sha256": "552419bd496f8a789aa9ba2c044de10cdaeb68332c5400fb6edd3c3868a944de"
+    },
+    {
+      "source": "T00_abuja_synthetic_profiles_v1.0.json",
+      "sha256": "7225c09d37b5f273010b6f57601fc9d288723d268ef88f5d800a9a7df055ccd7"
+    },
+    {
+      "source": "T00_abuja_synthetic_profile_decision_record_v1.1.md",
+      "sha256": "da08909ee0dbcdb70bc8b6be1f7cb7bb991fea19604351ac5f31ac766d0428a3"
+    },
+    {
+      "source": "T00_abuja_profile_validation_v1.1.md",
+      "sha256": "e86e84a9fc7e3b73cb4f03c8078a0c7ca44c7d318360692315be0a4b2d4a01e6"
+    }
+  ]
+}

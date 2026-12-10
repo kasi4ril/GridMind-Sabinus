@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: timescale/timescaledb-ha@sha256:f09d991a2f87d1a2d8e91aaa552e53a850bd41bca601cdf14a79e14a246b9bdd
+    container_name: gridmind-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: gridmind_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      POSTGRES_DB: gridmind
+      GRIDMIND_APP_PASSWORD: ${GRIDMIND_APP_PASSWORD:?Set GRIDMIND_APP_PASSWORD in .env}
+      TIMESCALEDB_TELEMETRY: "off"
+
+    ports:
+      - "127.0.0.1:5434:5432"
+
+    volumes:
+      - gridmind_postgres_data:/home/postgres/pgdata/data
+      - ./infra/postgres/init/001-init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gridmind_admin -d gridmind"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+    stop_grace_period: 1m
+
+volumes:
+  gridmind_postgres_data:
+    name: gridmind_postgres_data

@@ -7,9 +7,15 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build:css": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css",
-    "watch:css": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css --watch"
+    "test": "npm run css:build && npm run test:assets",
+    "test:assets": "node --test tests/frontend/*.test.mjs",
+    "build:css": "npm run css:build",
+    "watch:css": "npm run css:watch",
+    "css:build": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css --minify",
+    "css:watch": "tailwindcss -i ./static/css/input.css -o ./static/css/app.css --watch",
+    "format": "prettier --write --ignore-path .gitignore static tests/frontend eslint.config.mjs",
+    "format:check": "prettier --check --ignore-path .gitignore static tests/frontend eslint.config.mjs",
+    "lint": "eslint static/js tests/frontend eslint.config.mjs"
   },
   "repository": {
     "type": "git",
@@ -23,7 +29,10 @@
   },
   "homepage": "https://github.com/kasi4ril/GridMind-Sabinus#readme",
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@tailwindcss/cli": "4.3.5",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
     "tailwindcss": "4.3.5"
   }
 }

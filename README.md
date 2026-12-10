@@ -7,7 +7,7 @@
 
 It combines deterministic energy optimisation, renewable generation forecasting, battery energy management, diesel generator coordination, operational safety supervision and Retrieval-Augmented Generation (RAG) to support informed energy management decisions.
 
-> **Development status:** Active development — T01 repository foundation.
+> **Development status:** T01 repository foundation accepted. T02 contracts are next.
 
 > **Initial operating environment:** Synthetic Abuja commercial microgrid. The initial profile is for simulation and engineering validation only. It does not represent a physically installed facility.
 
@@ -172,11 +172,50 @@ Before contributing, read:
 
 Do not introduce changes that violate approved architectural boundaries.
 
+### Local quickstart
+
+Install Go, CPython and Node.js at the versions in `go.mod`, `.python-version`,
+and `.node-version`. You also need GNU Make and npm. Docker Engine and the
+Compose v2 plugin are required for the local PostgreSQL integration check.
+
+```sh
+make bootstrap
+make check-offline
+```
+
+Bootstrap installs the pinned dependencies and creates `.env` from
+`.env.example` if absent. It uses package registries or previously populated
+dependency caches. The offline checks run without an AI provider, Docker,
+or database credentials.
+
+Set the local database passwords in `.env` before running `make dev-up db-check`.
+On a machine where Docker requires interactive sudo, use
+`make GRIDMIND_DOCKER='sudo docker' dev-up db-check`. The local database and
+verification output are documented in
+[Local PostgreSQL Extension Verification](docs/database/local-extension-compatibility.md).
+
+| Command | Purpose |
+|---|---|
+| `make bootstrap` | Check tool versions, install dependencies, and initialise missing local environment configuration. |
+| `make dev-up`, `make dev-down` | Start and stop the local PostgreSQL service. |
+| `make dev-reset` | Delete the local database volume. Requires `GRIDMIND_CONFIRM_RESET=gridmind-sabinus` and a local Unix Docker socket. |
+| `make db-check`, `make test-integration` | Check connectivity, PostgreSQL version, TimescaleDB, and pgvector. |
+| `make validate-configs`, `make contracts-check` | Validate canonical fixture hashes, installation JSON Schema, profile references, and engineering invariants. |
+| `make format`, `make format-check`, `make lint` | Format and check Go, Python, and frontend sources. |
+| `make test-unit` | Run Go, Python, fixture validator, and frontend asset tests. |
+| `make build` | Build the Go binary, Python wheel, and compiled frontend CSS. |
+| `make check-offline`, `make check` | Run the T01 checks. `make check` also queries the running local database. |
+
+`make generate` becomes available with the generated API and query layers in
+T02 and T03. Goose commands `make db-status` and `make db-migrate` belong to T03.
+Browser workflow tests under `make test-e2e` belong to T22. These targets report
+their dependency through a nonzero exit status.
+
 ## 8. Development Status
 
 The project is being implemented through controlled, testable development milestones.
 
-**Current milestone:** T01 — Repository, tooling and CI foundation.
+**Next milestone:** T02 — Public and private contracts and code generation.
 
 No production deployment, real equipment integration or field-validated performance claims are being made at this development stage.
 
