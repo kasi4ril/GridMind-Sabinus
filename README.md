@@ -201,7 +201,7 @@ verification output are documented in
 | `make dev-reset` | Delete the local database volume. Requires `GRIDMIND_CONFIRM_RESET=gridmind-sabinus` and a local Unix Docker socket. |
 | `make db-check`, `make test-integration` | Check connectivity, PostgreSQL version, TimescaleDB, and pgvector. |
 | `make validate-configs` | Validate canonical fixture hashes, installation JSON Schema, profile references, and engineering invariants. |
-| `make contracts-check` | Check the installation fixtures and the public OpenAPI contract. See the [API guide](docs/api/README.md). |
+| `make contracts-check` | Check installation fixtures, canonical hashes and the public OpenAPI contract. See the [API guide](docs/api/README.md). |
 | `make format`, `make format-check`, `make lint` | Format and check Go, Python, and frontend sources. |
 | `make test-unit` | Run Go, Python, fixture validator, and frontend asset tests. |
 | `make build` | Build the Go binary, Python wheel, and compiled frontend CSS. |

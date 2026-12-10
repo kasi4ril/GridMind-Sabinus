@@ -1,4 +1,4 @@
-"""Validate the canonical T00 installation fixtures offline for T01.
+"""Validate the T00 installation fixtures and their canonical JSON hashes.
 
 These checks cover seed-file integrity and engineering consistency. The Go
 configuration service owns validation and activation of runtime site versions.
@@ -10,7 +10,7 @@ import sys
 from math import fsum, isclose, isfinite
 from pathlib import Path
 from statistics import fmean
-from typing import Any
+from typing import Any, Never
 
 import yaml
 from jsonschema import Draft202012Validator, FormatChecker
@@ -44,6 +44,64 @@ def require(condition: bool, message: str) -> None:
     """Reject a failed fixture invariant with a diagnostic for maintainers."""
     if not condition:
         raise FixtureError(message)
+
+
+def _unique_members(pairs: list[tuple[str, Any]]) -> Document:
+    """Stop duplicate members before the decoder can discard an earlier value."""
+    document: Document = {}
+    for key, value in pairs:
+        require(key not in document, "Duplicate JSON object member")
+        document[key] = value
+    return document
+
+
+def _reject_constant(token: str) -> Never:
+    raise FixtureError(f"Non-finite JSON constant: {token}")
+
+
+def decode_json_document(text: str) -> Document:
+    """Decode a JSON object with unique names and distinct numeric kinds.
+
+    Integer tokens retain exact integer values. Fraction and exponent tokens
+    use Python binary64 floats, with finite values enforced during encoding.
+    """
+    document = json.loads(
+        text, object_pairs_hook=_unique_members, parse_constant=_reject_constant
+    )
+    require(isinstance(document, dict), "The JSON document must contain an object")
+    return document
+
+
+def _check_json_value(value: object) -> None:
+    """Reject richer YAML values before the JSON encoder can coerce them."""
+    if value is None or isinstance(value, str | bool | int | float):
+        return
+    if isinstance(value, list):
+        for item in value:
+            _check_json_value(item)
+        return
+    if isinstance(value, dict):
+        for key, member in value.items():
+            require(isinstance(key, str), "JSON object members require string names")
+            _check_json_value(member)
+        return
+    raise FixtureError("Canonical JSON accepts only JSON values")
+
+
+def canonical_json_bytes(document: Document) -> bytes:
+    """Encode the supplied object using the T00 digest representation.
+
+    Compact UTF-8 and sorted keys remove formatting differences. Preserving
+    integer and float representations reproduces the approved seed digest.
+    """
+    _check_json_value(document)
+    return json.dumps(
+        document,
+        allow_nan=False,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
 
 
 def validate_blank(template: Document) -> None:
@@ -325,7 +383,7 @@ def validate_profiles(site: Document, library: Document, pv_ac_kw: float) -> Non
 
 def validate(root: Path) -> None:
     """Validate the six approved imports and their structural and numeric invariants."""
-    manifest = json.loads(
+    manifest = decode_json_document(
         (root / "T01_FIXTURE_MANIFEST.json").read_text(encoding="utf-8")
     )
     hashes = {entry["source"]: entry["sha256"] for entry in manifest["artifacts"]}
@@ -339,7 +397,7 @@ def validate(root: Path) -> None:
             f"SHA-256 differs from the approved import for {path}",
         )
 
-    schema = json.loads((root / SCHEMA).read_text(encoding="utf-8"))
+    schema = decode_json_document((root / SCHEMA).read_text(encoding="utf-8"))
     try:
         Draft202012Validator.check_schema(schema)
     except SchemaError as error:
@@ -357,11 +415,8 @@ def validate(root: Path) -> None:
         if error is not None:
             raise FixtureError(f"{path} does not match its schema at {error.json_path}")
 
-    canonical_site = json.dumps(
-        site, ensure_ascii=False, sort_keys=True, separators=(",", ":")
-    )
     require(
-        hashlib.sha256(canonical_site.encode("utf-8")).hexdigest()
+        hashlib.sha256(canonical_json_bytes(site)).hexdigest()
         == manifest["canonical_profile_json_sha256"],
         "Canonical JSON SHA-256 differs from the approved Abuja preset",
     )
@@ -381,7 +436,7 @@ def validate(root: Path) -> None:
         ),
         "The Abuja fixture must remain an approved synthetic seed awaiting activation",
     )
-    library = json.loads((root / LIBRARY).read_text(encoding="utf-8"))
+    library = decode_json_document((root / LIBRARY).read_text(encoding="utf-8"))
     validate_profiles(site, library, validate_equipment(site))
 
 

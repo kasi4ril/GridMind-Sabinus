@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "schema_id": "https://gridmind.local/schemas/site-installation-config-v1.0.json",
+  "approved_profiles": [
+    {
+      "name": "blank installation template",
+      "source_path": "config/site-installation.template.yaml",
+      "byte_length": 1532,
+      "sha256": "f4d3b841f2e3035d786ab7e3c5e8afb6d9740140b5d902d7a3d669601059a7fc"
+    },
+    {
+      "name": "Abuja synthetic preset v1.1",
+      "source_path": "config/presets/abuja-synthetic-demo.yaml",
+      "byte_length": 30502,
+      "sha256": "e8b8fdce9e45c4926e709782db41734aac7bf8ede70d791b63c408a216bdc08d"
+    }
+  ],
+  "json_documents": [
+    {
+      "name": "nested object order",
+      "input_json": "{\"z\": [true, null, {\"beta\": 2, \"alpha\": 1}], \"a\": false}",
+      "canonical_json": "{\"a\":false,\"z\":[true,null,{\"alpha\":1,\"beta\":2}]}",
+      "sha256": "b24895cdd776b4a2185ff203815342af44894bc5f5aedec2e3764ead46f8d328"
+    },
+    {
+      "name": "whitespace and object permutation",
+      "input_json": "  {\n  \"a\": false,\n  \"z\": [ true, null, {\"alpha\": 1, \"beta\": 2} ]\n}\n",
+      "canonical_json": "{\"a\":false,\"z\":[true,null,{\"alpha\":1,\"beta\":2}]}",
+      "sha256": "b24895cdd776b4a2185ff203815342af44894bc5f5aedec2e3764ead46f8d328"
+    },
+    {
+      "name": "array order",
+      "input_json": "{\"z\":[{\"beta\":2,\"alpha\":1},null,true],\"a\":false}",
+      "canonical_json": "{\"a\":false,\"z\":[{\"alpha\":1,\"beta\":2},null,true]}",
+      "sha256": "e763862bf3527d74a34a673c0ed1c81434caa455e7225edf8537141343deb058"
+    },
+    {
+      "name": "Unicode keys and string escapes",
+      "input_json": "{\"\\ud800\\udc00\":\"non-BMP\",\"\\ue000\":\"BMP\",\"\u00e9\":\"composed\",\"e\\u0301\":\"decomposed\",\"caption\":\"\\u20a6<>&\\/\",\"control\":\"\\n\\t\\\"\\\\\\u0001\\u2028\\u2029\"}",
+      "canonical_json": "{\"caption\":\"\u20a6<>&/\",\"control\":\"\\n\\t\\\"\\\\\\u0001\u2028\u2029\",\"e\u0301\":\"decomposed\",\"\u00e9\":\"composed\",\"\ue000\":\"BMP\",\"\ud800\udc00\":\"non-BMP\"}",
+      "sha256": "340a4d62a947c06dca080c0e75c8866e1e4fdb89d30c74da22fcf7842118b6d7"
+    },
+    {
+      "name": "exact integers and binary64 representations",
+      "input_json": "{\"values\":[1,1.00,-0,-0.0,1e-7,1E-4,1e15,1E+16,9007199254740993,0.1500,1e+2]}",
+      "canonical_json": "{\"values\":[1,1.0,0,-0.0,1e-07,0.0001,1000000000000000.0,1e+16,9007199254740993,0.15,100.0]}",
+      "sha256": "4667f4b17719a96e47d8b6c525a9ee2397e9a211f2550dfb5f4a834739fa9d4c"
+    },
+    {
+      "name": "explicit null",
+      "input_json": "{\"missing\":null}",
+      "canonical_json": "{\"missing\":null}",
+      "sha256": "1249d7f2601a6c35e1d8b932e9b31841ec4c469d69699c02f9b93a1ff1ab4ea1"
+    },
+    {
+      "name": "absent member",
+      "input_json": "{}",
+      "canonical_json": "{}",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    }
+  ],
+  "rejected_json": [
+    {
+      "name": "duplicate member",
+      "input_json": "{\"code\":1,\"code\":2}"
+    },
+    {
+      "name": "nested duplicate after unescaping",
+      "input_json": "{\"outer\":{\"code\":1,\"\\u0063ode\":2}}"
+    },
+    {
+      "name": "NaN literal",
+      "input_json": "{\"value\":NaN}"
+    },
+    {
+      "name": "infinity literal",
+      "input_json": "{\"value\":Infinity}"
+    },
+    {
+      "name": "binary64 overflow",
+      "input_json": "{\"value\":1e309}"
+    },
+    {
+      "name": "unpaired surrogate",
+      "input_json": "{\"label\":\"\\ud800\"}"
+    },
+    {
+      "name": "non-object JSON document",
+      "input_json": "[1,2]"
+    }
+  ]
+}

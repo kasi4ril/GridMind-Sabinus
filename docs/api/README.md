@@ -53,6 +53,8 @@ these fields or send the blank template's neutral placeholders. The edit
 routes accept draft content, and the validate, submit, approve and activate
 routes own the review transitions. Running simulations stay pinned to the
 immutable version and profile that produced them.
+The fixture hashes and byte representation are specified in the
+[site installation contract](../../contracts/site-installation/v1/README.md).
 
 ## State, dispatch and replay
 
@@ -92,8 +94,8 @@ make bootstrap
 make contracts-check
 ```
 
-The target verifies the approved installation fixtures, validates
-OpenAPI 3.1 and exercises the route permissions, draft restrictions,
+The target verifies the approved installation fixtures and canonical JSON
+hashes, validates OpenAPI 3.1 and exercises the route permissions, draft restrictions,
 replay inputs and selected engineering and approval boundaries. Tests
 resolve repository schema references locally. Go code generation is the
 T02.6 deliverable, and shared Go and Python fixtures follow in T02.7.
