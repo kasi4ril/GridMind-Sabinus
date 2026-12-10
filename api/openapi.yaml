@@ -46,7 +46,7 @@ paths:
       security: []
       responses:
         "200":
-          $ref: "#/components/responses/Liveness"
+          $ref: "#/components/responses/LivenessResponse"
   /readyz:
     get:
       operationId: getFoundationReadiness
@@ -59,7 +59,7 @@ paths:
       security: []
       responses:
         "200":
-          $ref: "#/components/responses/FoundationReadiness"
+          $ref: "#/components/responses/FoundationReadinessResponse"
   /health/live:
     get:
       operationId: getLiveness
@@ -72,7 +72,7 @@ paths:
       security: []
       responses:
         "200":
-          $ref: "#/components/responses/Liveness"
+          $ref: "#/components/responses/LivenessResponse"
   /health/ready:
     get:
       operationId: getReadiness
@@ -85,9 +85,9 @@ paths:
       security: []
       responses:
         "200":
-          $ref: "#/components/responses/FoundationReadiness"
+          $ref: "#/components/responses/FoundationReadinessResponse"
         "503":
-          $ref: "#/components/responses/ReadinessUnavailable"
+          $ref: "#/components/responses/ReadinessUnavailableResponse"
   /api/v1/state:
     get:
       operationId: getSiteState
@@ -102,7 +102,7 @@ paths:
         - $ref: "#/components/parameters/QuerySiteId"
       responses:
         "200":
-          $ref: "#/components/responses/SiteState"
+          $ref: "#/components/responses/SiteStateResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -131,7 +131,7 @@ paths:
         - $ref: "#/components/parameters/Limit"
       responses:
         "200":
-          $ref: "#/components/responses/SitePage"
+          $ref: "#/components/responses/SitePageResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -162,7 +162,7 @@ paths:
               $ref: "#/components/schemas/CreateSiteRequest"
       responses:
         "201":
-          $ref: "#/components/responses/Site"
+          $ref: "#/components/responses/SiteResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -193,7 +193,7 @@ paths:
         - $ref: "#/components/parameters/SiteId"
       responses:
         "200":
-          $ref: "#/components/responses/Site"
+          $ref: "#/components/responses/SiteResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -226,7 +226,7 @@ paths:
               $ref: "#/components/schemas/UpdateSiteRequest"
       responses:
         "200":
-          $ref: "#/components/responses/Site"
+          $ref: "#/components/responses/SiteResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -262,7 +262,7 @@ paths:
         - $ref: "#/components/parameters/Limit"
       responses:
         "200":
-          $ref: "#/components/responses/AssetPage"
+          $ref: "#/components/responses/AssetPageResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -290,7 +290,7 @@ paths:
         - $ref: "#/components/parameters/SiteId"
       responses:
         "200":
-          $ref: "#/components/responses/ActiveSiteConfiguration"
+          $ref: "#/components/responses/ActiveSiteConfigurationResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -325,7 +325,7 @@ paths:
               $ref: "#/components/schemas/SelectedDraftUpdate"
       responses:
         "200":
-          $ref: "#/components/responses/ConfigurationVersion"
+          $ref: "#/components/responses/ConfigurationVersionResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -363,7 +363,7 @@ paths:
         - $ref: "#/components/parameters/ToVersionId"
       responses:
         "200":
-          $ref: "#/components/responses/ConfigurationVersionHistory"
+          $ref: "#/components/responses/ConfigurationVersionHistoryResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -398,7 +398,7 @@ paths:
               $ref: "#/components/schemas/CreateConfigurationVersionRequest"
       responses:
         "201":
-          $ref: "#/components/responses/ConfigurationVersion"
+          $ref: "#/components/responses/ConfigurationVersionResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -439,7 +439,7 @@ paths:
               $ref: "#/components/schemas/DraftConfigurationDocument"
       responses:
         "200":
-          $ref: "#/components/responses/ConfigurationVersion"
+          $ref: "#/components/responses/ConfigurationVersionResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -475,7 +475,7 @@ paths:
         - $ref: "#/components/parameters/VersionId"
       responses:
         "200":
-          $ref: "#/components/responses/ConfigurationValidation"
+          $ref: "#/components/responses/ConfigurationValidationResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -507,7 +507,7 @@ paths:
         - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "200":
-          $ref: "#/components/responses/ConfigurationVersion"
+          $ref: "#/components/responses/ConfigurationVersionResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -539,7 +539,7 @@ paths:
         - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "200":
-          $ref: "#/components/responses/ConfigurationVersion"
+          $ref: "#/components/responses/ConfigurationVersionResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -571,7 +571,7 @@ paths:
         - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "200":
-          $ref: "#/components/responses/ConfigurationVersion"
+          $ref: "#/components/responses/ConfigurationVersionResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -601,7 +601,7 @@ paths:
         - $ref: "#/components/parameters/Limit"
       responses:
         "200":
-          $ref: "#/components/responses/UserPage"
+          $ref: "#/components/responses/UserPageResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -633,7 +633,7 @@ paths:
               $ref: "#/components/schemas/UpdateUserRolesRequest"
       responses:
         "200":
-          $ref: "#/components/responses/User"
+          $ref: "#/components/responses/UserResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -673,7 +673,7 @@ paths:
               $ref: "#/components/schemas/StartSimulationRequest"
       responses:
         "200":
-          $ref: "#/components/responses/SimulationRun"
+          $ref: "#/components/responses/SimulationRunResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -713,7 +713,7 @@ paths:
               $ref: "#/components/schemas/SimulationRunRequest"
       responses:
         "200":
-          $ref: "#/components/responses/SimulationRun"
+          $ref: "#/components/responses/SimulationRunResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -753,7 +753,7 @@ paths:
               $ref: "#/components/schemas/SimulationRunRequest"
       responses:
         "200":
-          $ref: "#/components/responses/SimulationRun"
+          $ref: "#/components/responses/SimulationRunResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -793,7 +793,7 @@ paths:
               $ref: "#/components/schemas/SimulationRunRequest"
       responses:
         "200":
-          $ref: "#/components/responses/SimulationRun"
+          $ref: "#/components/responses/SimulationRunResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -833,7 +833,7 @@ paths:
               $ref: "#/components/schemas/ScenarioRequest"
       responses:
         "202":
-          $ref: "#/components/responses/SimulationEvent"
+          $ref: "#/components/responses/SimulationEventResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -867,7 +867,7 @@ paths:
         - $ref: "#/components/parameters/QuerySiteId"
       responses:
         "200":
-          $ref: "#/components/responses/CurrentDispatch"
+          $ref: "#/components/responses/CurrentDispatchResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -897,7 +897,7 @@ paths:
         - $ref: "#/components/parameters/Limit"
       responses:
         "200":
-          $ref: "#/components/responses/DispatchPlanPage"
+          $ref: "#/components/responses/DispatchPlanPageResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -960,7 +960,7 @@ paths:
         - $ref: "#/components/parameters/Limit"
       responses:
         "200":
-          $ref: "#/components/responses/ApprovalPage"
+          $ref: "#/components/responses/ApprovalPageResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -996,7 +996,7 @@ paths:
               $ref: "#/components/schemas/ApprovalDecision"
       responses:
         "200":
-          $ref: "#/components/responses/Approval"
+          $ref: "#/components/responses/ApprovalResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -1037,7 +1037,7 @@ paths:
               $ref: "#/components/schemas/ApprovalDecision"
       responses:
         "200":
-          $ref: "#/components/responses/Approval"
+          $ref: "#/components/responses/ApprovalResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -1069,7 +1069,7 @@ paths:
       x-required-permissions: ["knowledge:read"]
       responses:
         "200":
-          $ref: "#/components/responses/KnowledgeCollections"
+          $ref: "#/components/responses/KnowledgeCollectionsResponse"
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -1096,7 +1096,7 @@ paths:
         - $ref: "#/components/parameters/Limit"
       responses:
         "200":
-          $ref: "#/components/responses/KnowledgeDocumentPage"
+          $ref: "#/components/responses/KnowledgeDocumentPageResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -1130,7 +1130,7 @@ paths:
                 contentType: application/octet-stream
       responses:
         "202":
-          $ref: "#/components/responses/IngestionJob"
+          $ref: "#/components/responses/IngestionJobResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -1162,7 +1162,7 @@ paths:
         - $ref: "#/components/parameters/DocumentId"
       responses:
         "200":
-          $ref: "#/components/responses/KnowledgeDocumentDetail"
+          $ref: "#/components/responses/KnowledgeDocumentDetailResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -1191,7 +1191,7 @@ paths:
         - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "200":
-          $ref: "#/components/responses/KnowledgeDocument"
+          $ref: "#/components/responses/KnowledgeDocumentResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -1222,7 +1222,7 @@ paths:
         - $ref: "#/components/parameters/IdempotencyKey"
       responses:
         "202":
-          $ref: "#/components/responses/IngestionJob"
+          $ref: "#/components/responses/IngestionJobResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -1256,7 +1256,7 @@ paths:
               $ref: "#/components/schemas/KnowledgeSearchRequest"
       responses:
         "200":
-          $ref: "#/components/responses/KnowledgeSearchResult"
+          $ref: "#/components/responses/KnowledgeSearchResultResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -1295,7 +1295,7 @@ paths:
               $ref: "#/components/schemas/CopilotRequest"
       responses:
         "200":
-          $ref: "#/components/responses/CopilotAnswer"
+          $ref: "#/components/responses/CopilotAnswerResponse"
         "400":
           $ref: "#/components/responses/InvalidRequest"
         "401":
@@ -1449,7 +1449,7 @@ components:
         type: boolean
         default: false
   responses:
-    Liveness:
+    LivenessResponse:
       description: "The HTTP process is responding."
       headers:
         X-Request-ID:
@@ -1458,7 +1458,7 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Liveness"
-    FoundationReadiness:
+    FoundationReadinessResponse:
       description: "The service reports ready for its current probe scope."
       headers:
         X-Request-ID:
@@ -1467,7 +1467,7 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/FoundationReadiness"
-    ReadinessUnavailable:
+    ReadinessUnavailableResponse:
       description: "The service reports unavailable until its dependencies recover."
       headers:
         X-Request-ID:
@@ -1476,7 +1476,7 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/ReadinessUnavailable"
-    SiteState:
+    SiteStateResponse:
       description: "The site snapshot and the corresponding replay cursor."
       headers:
         X-Request-ID:
@@ -1490,7 +1490,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/SiteState"
-    SitePage:
+    SitePageResponse:
       description: "A page of authorised installation identities."
       headers:
         X-Request-ID:
@@ -1504,7 +1504,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/SitePage"
-    Site:
+    SiteResponse:
       description: "The resulting installation identity."
       headers:
         X-Request-ID:
@@ -1518,7 +1518,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/Site"
-    AssetPage:
+    AssetPageResponse:
       description: "A page of assets belonging to the selected installation."
       headers:
         X-Request-ID:
@@ -1532,7 +1532,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/AssetPage"
-    ActiveSiteConfiguration:
+    ActiveSiteConfigurationResponse:
       description: "The installation's active configuration, when available."
       headers:
         X-Request-ID:
@@ -1546,7 +1546,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/ActiveSiteConfiguration"
-    ConfigurationVersionHistory:
+    ConfigurationVersionHistoryResponse:
       description: "A page of configuration versions and the requested comparison, when supplied."
       headers:
         X-Request-ID:
@@ -1560,7 +1560,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/ConfigurationVersionHistory"
-    ConfigurationVersion:
+    ConfigurationVersionResponse:
       description: "The version and its source document after the operation."
       headers:
         X-Request-ID:
@@ -1574,7 +1574,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/ConfigurationVersion"
-    ConfigurationValidation:
+    ConfigurationValidationResponse:
       description: "Computed configuration readiness and field-level findings."
       headers:
         X-Request-ID:
@@ -1588,7 +1588,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/ConfigurationValidation"
-    UserPage:
+    UserPageResponse:
       description: "A page of application identities and their roles."
       headers:
         X-Request-ID:
@@ -1602,7 +1602,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/UserPage"
-    User:
+    UserResponse:
       description: "The user and the resulting role assignments."
       headers:
         X-Request-ID:
@@ -1616,7 +1616,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/User"
-    SimulationRun:
+    SimulationRunResponse:
       description: "The selected simulation's state after the operation."
       headers:
         X-Request-ID:
@@ -1630,7 +1630,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/SimulationRun"
-    SimulationEvent:
+    SimulationEventResponse:
       description: "The accepted scenario event and its simulation time."
       headers:
         X-Request-ID:
@@ -1644,7 +1644,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/SimulationEvent"
-    CurrentDispatch:
+    CurrentDispatchResponse:
       description: "The current simulated dispatch plan, when available."
       headers:
         X-Request-ID:
@@ -1658,7 +1658,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/CurrentDispatch"
-    DispatchPlanPage:
+    DispatchPlanPageResponse:
       description: "A page of simulated dispatch plans."
       headers:
         X-Request-ID:
@@ -1724,7 +1724,7 @@ components:
                 data:   "reason": "CURSOR_EXPIRED"
                 data: }
 
-    ApprovalPage:
+    ApprovalPageResponse:
       description: "A page of recorded approval requests and their states."
       headers:
         X-Request-ID:
@@ -1738,7 +1738,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/ApprovalPage"
-    Approval:
+    ApprovalResponse:
       description: "The recorded approval decision state."
       headers:
         X-Request-ID:
@@ -1752,7 +1752,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/Approval"
-    KnowledgeCollections:
+    KnowledgeCollectionsResponse:
       description: "The collections authorised for the requesting user."
       headers:
         X-Request-ID:
@@ -1766,7 +1766,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/KnowledgeCollections"
-    KnowledgeDocumentPage:
+    KnowledgeDocumentPageResponse:
       description: "A page of authorised document metadata."
       headers:
         X-Request-ID:
@@ -1780,7 +1780,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/KnowledgeDocumentPage"
-    IngestionJob:
+    IngestionJobResponse:
       description: "The document and ingestion job identifiers for the queued work."
       headers:
         X-Request-ID:
@@ -1794,7 +1794,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/IngestionJob"
-    KnowledgeDocumentDetail:
+    KnowledgeDocumentDetailResponse:
       description: "The requested document revision and associated metadata."
       headers:
         X-Request-ID:
@@ -1808,7 +1808,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/KnowledgeDocumentDetail"
-    KnowledgeDocument:
+    KnowledgeDocumentResponse:
       description: "The resulting document metadata."
       headers:
         X-Request-ID:
@@ -1822,7 +1822,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/KnowledgeDocument"
-    KnowledgeSearchResult:
+    KnowledgeSearchResultResponse:
       description: "Ranked passages and traceable evidence from accessible active documents."
       headers:
         X-Request-ID:
@@ -1836,7 +1836,7 @@ components:
                 properties:
                   data:
                     $ref: "#/components/schemas/KnowledgeSearchResult"
-    CopilotAnswer:
+    CopilotAnswerResponse:
       description: "The advisory answer, source citations and evidence status."
       headers:
         X-Request-ID:
@@ -2477,11 +2477,17 @@ components:
               maximum: 1
               description: Dimensionless factor used when deriving real power from apparent power.
 
-    # The reviewed installation artifact remains the schema authority for the source
-    # document. This overlay restricts the lifecycle fields accepted by draft edits.
+    # Bind installation documents as JSON so the standalone schema and draft overlay
+    # can validate the full input before Go maps its values or computes a digest.
     SiteInstallationDocument:
+      x-go-type: json.RawMessage
+      x-go-type-import:
+        path: encoding/json
       $ref: ../contracts/site-installation/v1/schema.json
     DraftConfigurationDocument:
+      x-go-type: json.RawMessage
+      x-go-type-import:
+        path: encoding/json
       description: >-
         Editable site configuration. Go assigns identifiers, validation results,
         readiness, lifecycle status and the configuration hash. The blank template's

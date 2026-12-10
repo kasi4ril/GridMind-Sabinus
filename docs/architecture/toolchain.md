@@ -6,6 +6,9 @@
 |---|---|
 | Go | 1.26.8 |
 | Chi HTTP router | 5.5.0 |
+| oapi-codegen | 2.9.0 |
+| oapi-codegen runtime | 1.10.0 |
+| oapi-codegen nullable | 1.2.0 |
 | golangci-lint | 2.15.0 |
 | CPython | 3.14.4 |
 | FastAPI | 0.165.2 |
@@ -41,6 +44,8 @@ Go source under `node_modules/`.
 
 ## Dependency management
 
+- The Go module pins the API generator through its `tool` directive.
+  Run `make generate` to rebuild the Go API transport from OpenAPI.
 - Dependencies are declared in `go.mod`.
 - Dependency checksums are recorded in `go.sum`.
 - Review dependency versions before upgrading.

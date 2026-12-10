@@ -66,6 +66,10 @@ The application entry point is `cmd/api/main.go`.
 The HTTP router and middleware are in `internal/api/`.
 Configuration loading is in `internal/config/`.
 
+The generated Go API models and strict Chi adapter are in
+`internal/api/generated/`. Start contract edits in `api/openapi.yaml`
+and run `make generate`. [Go API generation guide](../api/README.md#generate-the-go-transport)
+
 The current foundation includes:
 
 - Structured JSON logging using Go's standard `log/slog`.

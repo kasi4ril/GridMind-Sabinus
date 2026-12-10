@@ -84,6 +84,39 @@ Copilot results carry document and version identifiers, page or section
 information when available, and an evidence status. The Copilot may
 abstain when support is insufficient.
 
+## Generate the Go transport
+
+Run these commands from the repository root after `make bootstrap`.
+
+```sh
+make generate
+make generate-check
+```
+
+The Go module pins `oapi-codegen` v2.9.0, its runtime v1.10.0 and the
+nullable library v1.2.0. The configuration generates models, the Chi
+adapter and the strict server interface into `internal/api/generated`.
+Edit the OpenAPI contract or generator settings before regenerating.
+`make generate-check` compares the committed artifact with a temporary
+regeneration. The existing offline CI job runs this check.
+[Generator settings](../../api/oapi-codegen.yaml) · [Generated source](../../internal/api/generated/public.gen.go)
+
+HTTP response components use distinct names when a resource model has
+the same name. The generator uses named response bodies and its v3
+schema merging mode to carry the shared error message and validation
+details into each status-specific response. JSON numbers map to
+`float64`. Nullable fields preserve an explicit null separately from
+an omitted field.
+
+The two installation document models carry `json.RawMessage`. This
+keeps the full document available for the approved Draft 2020-12
+schema and the draft metadata checks. Validate those inputs before
+converting them to domain values or computing their digest. Go's
+application middleware and handlers own schema validation, access
+checks and business rules. T05 wires the generated routes into the
+application.
+[Installation schema](../../contracts/site-installation/v1/schema.json) · [Transport tests](../../internal/api/generated/contract_test.go)
+
 ## Validate a change
 
 From the repository root, install the pinned development tools and run the
@@ -97,5 +130,5 @@ make contracts-check
 The target verifies the approved installation fixtures and canonical JSON
 hashes, validates OpenAPI 3.1 and exercises the route permissions, draft restrictions,
 replay inputs and selected engineering and approval boundaries. Tests
-resolve repository schema references locally. Go code generation is the
-T02.6 deliverable, and shared Go and Python fixtures follow in T02.7.
+resolve repository schema references locally. Shared Go and Python
+validation fixtures follow in T02.7.

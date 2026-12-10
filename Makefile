@@ -1,5 +1,8 @@
 .DEFAULT_GOAL := check-offline
 GO_PACKAGES := ./cmd/... ./internal/...
+OAPI_CODEGEN := go tool oapi-codegen -config api/oapi-codegen.yaml
+OPENAPI_SPEC := api/openapi.yaml
+GENERATED_GO_API := internal/api/generated/public.gen.go
 PYTHON_SERVICE := services/python-compute
 PYTHON := $(PYTHON_SERVICE)/.venv/bin/python
 PYTHON_CONSTRAINTS := $(PYTHON_SERVICE)/constraints.txt
@@ -14,7 +17,7 @@ export GRIDMIND_DOCKER_SOCKET
 COMPOSE = env -u DOCKER_CONTEXT -u DOCKER_HOST $(GRIDMIND_DOCKER) --host "unix://$$GRIDMIND_DOCKER_SOCKET" compose --project-name gridmind-sabinus --file compose.yaml
 
 .PHONY: bootstrap toolchain local-docker dev-up dev-down dev-reset db-check \
-	db-status db-migrate generate format format-check lint test-unit \
+	db-status db-migrate generate generate-check format format-check lint test-unit \
 	test-integration test-e2e validate-configs contracts-check css-build \
 	build check check-offline
 
@@ -67,8 +70,23 @@ db-check: local-docker
 db-status db-migrate:
 	@printf '%s is available after T03 adds Goose migrations.\n' '$@' >&2; exit 1
 
+# Replace the generated file only after the generator succeeds.
 generate:
-	@printf 'API and SQL generation become available in T02 and T03.\n' >&2; exit 1
+	@set -eu; gridmind_generated=$$(mktemp "$(GENERATED_GO_API).XXXXXX"); \
+		trap 'rm -f -- "$$gridmind_generated"' EXIT; \
+		$(OAPI_CODEGEN) -o "$$gridmind_generated" "$(OPENAPI_SPEC)"; \
+		chmod 0644 "$$gridmind_generated"; \
+		mv -- "$$gridmind_generated" "$(GENERATED_GO_API)"
+
+# Generate into a temporary file so the check can run on a clean checkout.
+generate-check:
+	@set -eu; gridmind_generated=$$(mktemp); \
+		trap 'rm -f -- "$$gridmind_generated"' EXIT; \
+		$(OAPI_CODEGEN) -o "$$gridmind_generated" "$(OPENAPI_SPEC)"; \
+		if ! cmp -s "$(GENERATED_GO_API)" "$$gridmind_generated"; then \
+			printf 'Generated Go API differs from the pinned contract. Run make generate.\n' >&2; \
+			exit 1; \
+		fi
 
 format:
 	gofmt -w cmd internal
@@ -113,7 +131,6 @@ build: css-build
 	go build -trimpath -o build/go/gridmind-api ./cmd/api
 	$(PYTHON) -m pip --disable-pip-version-check wheel --no-deps --no-build-isolation --wheel-dir build/python "$(PYTHON_SERVICE)"
 
-check-offline: format-check lint contracts-check test-unit build
-	@printf 'Generated API and SQL source checks become available in T02 and T03.\n'
+check-offline: format-check generate-check lint contracts-check test-unit build
 
 check: check-offline test-integration

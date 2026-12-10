@@ -202,15 +202,14 @@ verification output are documented in
 | `make db-check`, `make test-integration` | Check connectivity, PostgreSQL version, TimescaleDB, and pgvector. |
 | `make validate-configs` | Validate canonical fixture hashes, installation JSON Schema, profile references, and engineering invariants. |
 | `make contracts-check` | Check installation fixtures, canonical hashes and the public OpenAPI contract. See the [API guide](docs/api/README.md). |
+| `make generate`, `make generate-check` | Generate or verify the pinned Go API source. |
 | `make format`, `make format-check`, `make lint` | Format and check Go, Python, and frontend sources. |
 | `make test-unit` | Run Go, Python, fixture validator, and frontend asset tests. |
 | `make build` | Build the Go binary, Python wheel, and compiled frontend CSS. |
-| `make check-offline`, `make check` | Run the T01 checks. `make check` also queries the running local database. |
+| `make check-offline`, `make check` | Run formatting, generation, lint, tests and builds. `make check` also queries the running local database. |
 
-`make generate` becomes available with the generated API and query layers in
-T02 and T03. Goose commands `make db-status` and `make db-migrate` belong to T03.
-Browser workflow tests under `make test-e2e` belong to T22. These targets report
-their dependency through a nonzero exit status.
+T03 adds SQL generation and the Goose commands `make db-status` and `make db-migrate`.
+Browser workflow tests under `make test-e2e` follow in T22.
 
 ## 8. Development Status
 
