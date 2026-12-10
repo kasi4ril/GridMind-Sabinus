@@ -221,8 +221,8 @@ Actions and a checksum-pinned secret scanner.
 |---|---|---|
 | T02.1 | Public OpenAPI contract | COMPLETE |
 | T02.2 | Installation schema and canonical serialisation | COMPLETE |
-| T02.3 | Private Python compute schemas | READY |
-| T02.4 | SSE envelope and replay contract | NOT_STARTED |
+| T02.3 | Private Python compute schemas | COMPLETE |
+| T02.4 | SSE envelope and replay contract | READY |
 | T02.5 | Shared errors, timeouts and idempotency | NOT_STARTED |
 | T02.6 | Go code generation | NOT_STARTED |
 | T02.7 | Cross-language contract fixtures | NOT_STARTED |
@@ -260,6 +260,26 @@ Actions and a checksum-pinned secret scanner.
   array order, null values, Unicode, exact integer and float handling,
   and rejection of ambiguous inputs.
   [Installation contract and fixtures](../../contracts/site-installation/v1/README.md)
+
+### T02.3 Private compute contract acceptance
+
+- On 2026-12-10, implementation commit `47f40d740b302103280d3664027d7a117c1410e4`
+  added ten Draft 2020-12 message schemas for the five private endpoints.
+  The schemas define versioned bindings, engineering units, solver outcomes,
+  document provenance and Copilot evidence identifiers. The public API and
+  first-afternoon guides link to the new private contract.
+  [Private compute guide](../../contracts/python-compute/v1/README.md)
+- `make check-offline` passed formatting, lint, type checks, 99 contract
+  tests, Go and Python tests, frontend tests, and the Go, Python and CSS
+  builds. The 62 private compute cases cover offline schema references,
+  valid exchanges, structured failures and rejection boundaries.
+  Review of the synthetic solver example checked interval alignment,
+  power balance and battery energy transitions.
+  [Private compute tests](../../tests/contracts/test_python_compute.py)
+- Prettier, Git whitespace checks and the redacted Gitleaks 8.30.1 history
+  scan passed. Maintainer review and hosted CI are pending. Runtime
+  validation and the Go and Python fixture parity check follow at their
+  scheduled integration and T02.7 gates.
 
 ## T24 release handover reminder
 
