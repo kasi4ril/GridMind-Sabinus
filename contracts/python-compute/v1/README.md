@@ -229,7 +229,7 @@ rejection cases. The examples use fabricated inputs and a short horizon
 to show the wire shape. Use the approved configuration and later
 engineering evidence for operational settings, solver performance and
 field capability.
-[Example exchanges](fixtures/examples.json) · [Contract tests](../../../tests/contracts/test_python_compute.py)
+[Example exchanges](fixtures/examples.json) · [Contract tests](../../../tests/contract/test_python_compute.py)
 
 The schemas establish the wire format for T02.3. Shape checks run
 independently on each message. The service integrations implement the

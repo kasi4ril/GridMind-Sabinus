@@ -39,7 +39,7 @@ The initial Abuja installation is a synthetic reference profile. It must never b
 The following documents govern development:
 
 1. `projectplan.md` — authoritative project requirements and implementation sequence.
-2. `T01_codex_handoff.md` — T01 implementation instructions.
+2. `docs/handover/T01_codex_handoff.md` — T01 implementation instructions.
 3. `docs/architecture/` — approved architecture documentation.
 4. `docs/adr/` — Architecture Decision Records.
 5. `contracts/` — versioned API and service contracts.
@@ -466,7 +466,7 @@ Do not refactor unrelated modules during a bounded implementation task.
 
 ## 15. Git Standards
 
-Use meaningful commit messages.
+Commit verified task changes before starting the next task. Use meaningful commit messages.
 
 Examples:
 

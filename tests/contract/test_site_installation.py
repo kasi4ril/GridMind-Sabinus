@@ -47,7 +47,7 @@ def test_fixture_index_targets_the_approved_version(
     }
     assert set(profiles) == {BLANK, PRESET}
     manifest = decode_json_document(
-        (ROOT / "T01_FIXTURE_MANIFEST.json").read_text(encoding="utf-8")
+        (ROOT / "docs/validation/T01_FIXTURE_MANIFEST.json").read_text(encoding="utf-8")
     )
     assert profiles[PRESET] == manifest["canonical_profile_json_sha256"]
 

@@ -10,13 +10,12 @@ not be confused with implemented and verified functionality.
 
 ## 2. Authoritative project documents
 
-Before making changes, read:
+Read the current plan and task evidence before making changes.
 
-1. `projectplan.md` — authoritative requirements and implementation sequence.
-2. `AGENTS.md` — repository-wide engineering rules and architecture.
-3. `CONTRIBUTING.md` — contribution, testing, and commit workflow.
-4. `T01_codex_handoff.md` — initial foundation requirements.
-5. `docs/status/implementation-status.md` — implementation evidence and status.
+1. Authoritative requirements and implementation sequence. [Project plan](../../projectplan.md)
+2. Repository-wide engineering rules and architecture. [Engineering constitution](../../AGENTS.md)
+3. Contribution, testing and commit workflow. [Contributing guide](../../CONTRIBUTING.md)
+4. Current milestone and recorded acceptance evidence. [Implementation status](../status/implementation-status.md)
 
 Trace an operation from its public OpenAPI route and permission to its
 payload schema and validation tests. The private compute guide follows
@@ -29,37 +28,16 @@ an error code or recover a keyed action.
 Follow the task sequence in `projectplan.md`. Do not skip tasks or introduce
 unapproved scope changes.
 
-## 3. Development environment
+## 3. Set up local development
 
-Install the runtimes in `go.mod`, `.python-version`, and `.node-version`,
-along with GNU Make and npm. See the [toolchain guide](../architecture/toolchain.md)
-for the verified versions. Use Docker Engine and Compose v2 for the local
-database. The database check runs `psql` inside the container.
+Follow the runbook to clone, install the pinned toolchains, bootstrap the
+workspace and run the offline checks. It includes service startup, health
+requests, database logs and shutdown commands. [Local development](../runbooks/local-development.md)
 
-## 4. Repository setup
+Keep the actual `.env` and credentials out of Git and shared logs. Use
+`.env.example` for placeholder values.
 
-Clone the repository:
-
-    git clone https://github.com/kasi4ril/GridMind-Sabinus.git
-    cd GridMind-Sabinus
-
-Install the locked dependencies and initialise a local environment file:
-
-    make bootstrap
-    make check-offline
-
-Bootstrap preserves an existing `.env`. Set local database passwords before
-starting PostgreSQL. The offline checks cover formatting, lint, schema and
-profile validation, unit tests, and the Go, Python, and frontend builds.
-
-Security requirements:
-
-- Never commit `.env`.
-- Never put passwords, API keys, or tokens in source code or documentation.
-- `.env.example` must contain placeholders, not working credentials.
-- Never share the contents of an actual `.env` file.
-
-## 5. Current Go application foundation
+## 4. Current Go application foundation
 
 The application entry point is `cmd/api/main.go`.
 
@@ -82,93 +60,21 @@ The current foundation includes:
 The readiness endpoint does not yet verify external dependencies such as
 PostgreSQL or Python computational services.
 
-## 6. Run Go quality checks
+## 5. Find local services and fixtures
 
-Run these commands from the repository root.
+The private compute service is under `services/python-compute/`. The HTML page
+shells, CSS and JavaScript modules are under `static/`. The Go application will
+serve the integrated frontend in a later milestone.
 
-Format Go source:
+Goose migrations live under `db/migrations/`, database integration fixtures
+under `tests/integration/database/` and provider checks under
+`infra/postgres/preflight/`. [Database migrations](../runbooks/database-migrations.md)
 
-    gofmt -w ./cmd ./internal
+Canonical site configuration files are under `config/`, the schema is under
+`contracts/site-installation/v1/` and the synthetic profile library is under
+`data/synthetic_profiles/`. [Fixture validation](../README.md#decisions-and-evidence)
 
-Run tests:
-
-    go test -count=1 ./cmd/... ./internal/...
-
-Run Go static analysis:
-
-    go vet ./cmd/... ./internal/...
-
-Run the configured linter:
-
-    "$(go env GOPATH)/bin/golangci-lint" run ./cmd/... ./internal/...
-
-Build all Go packages:
-
-    go build ./cmd/... ./internal/...
-
-Check patch whitespace:
-
-    git diff --check
-
-Resolve failures before considering a change complete.
-
-## 7. Run the API locally
-
-Start the application:
-
-    go run ./cmd/api
-
-If the default HTTP port is occupied, use an alternate local address:
-
-    HTTP_ADDR=127.0.0.1:8081 go run ./cmd/api
-
-In another terminal, test the endpoints using the selected address:
-
-    curl -i http://127.0.0.1:8081/healthz
-    curl -i http://127.0.0.1:8081/readyz
-
-If using the default address, replace port `8081` with the configured port.
-
-Stop the application with `Ctrl+C`. The application handles termination
-signals and attempts a bounded graceful shutdown.
-
-## 8. Python and frontend
-
-The private compute service is under `services/python-compute/`. Run it on
-loopback after bootstrap:
-
-    cd services/python-compute
-    ./.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
-
-Inspect its process logs in that terminal and check `/healthz` and `/readyz`
-on port `8001`. Stop it with `Ctrl+C`. The service's purpose and checks are
-described in the [toolchain guide](../architecture/toolchain.md).
-
-The HTML page shells, CSS and JavaScript modules are under `static/`. From the
-root, run `npm run css:watch` while editing or `npm run css:build` for a minified
-artifact. `npm test` builds and checks the shared assets. The Go application
-will serve the integrated frontend in a later milestone.
-
-## 9. Database and local infrastructure
-
-From the repository root, launch PostgreSQL, query both extensions, and run the
-offline fixture checks:
-
-    make dev-up db-check
-    make validate-configs
-
-On the development machine where Docker uses interactive sudo, pass
-`GRIDMIND_DOCKER='sudo docker'` to the Make command. Inspect the database process
-with `docker compose logs postgres` using the same Docker access. Run
-`make dev-down` to stop the service and preserve its local data volume.
-
-The [database verification record](../database/local-extension-compatibility.md)
-contains the image pin and current PostgreSQL and extension evidence. Canonical
-site configuration files are under `config/`, the schema is under
-`contracts/site-installation/v1/`, and the synthetic profile library is under
-`data/synthetic_profiles/`.
-
-## 10. Engineering workflow
+## 6. Engineering workflow
 
 For each task:
 
@@ -185,7 +91,7 @@ For each task:
 Do not mark a task complete without evidence that its acceptance criteria
 have been met.
 
-## 11. Reporting a development problem
+## 7. Reporting a development problem
 
 When reporting an issue, include:
 
@@ -197,7 +103,7 @@ When reporting an issue, include:
 
 Remove credentials and other sensitive values before sharing logs.
 
-## 12. Implementation boundary
+## 8. Implementation boundary
 
 The current repository foundation is not a production microgrid energy
 management system.

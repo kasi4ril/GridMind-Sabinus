@@ -124,4 +124,4 @@ middleware. T12 integrates the private client and retry policy. T14
 verifies durable idempotency for approval decisions and execution.
 Deployment limits and retry windows are validated with the relevant
 workloads before production use.
-[Contract tests](../../tests/contracts/test_public_openapi.py) · [Implementation sequence](../../projectplan.md#245-strict-codebase-implementation-order-and-sub-task-gates)
+[Contract tests](../../tests/contract/test_public_openapi.py) · [Implementation sequence](../../projectplan.md#245-strict-codebase-implementation-order-and-sub-task-gates)

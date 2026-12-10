@@ -10,7 +10,7 @@ This release retains the exact schema bytes verified by the T00 manifest.
 The blank template can carry explicit nulls for unknown inputs. The Abuja
 profile is an approved synthetic seed with its own provenance. Each site
 supplies its own asset ratings, load groups, tariff schedules, simulation
-inputs and operating policy. [T00 manifest](../../../T01_FIXTURE_MANIFEST.json)
+inputs and operating policy. [T00 manifest](../../../docs/validation/T01_FIXTURE_MANIFEST.json)
 
 ## Validation boundary
 

@@ -23,7 +23,7 @@ BEGIN
 END;
 $$;
 
-\ir check-extensions.sql
+\ir ../check-extensions.sql
 
 -- The engine setting counts reserved slots. The provider's usable direct and
 -- pooled connection budgets must also be checked for the selected service size.

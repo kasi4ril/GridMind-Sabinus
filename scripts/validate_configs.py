@@ -384,7 +384,7 @@ def validate_profiles(site: Document, library: Document, pv_ac_kw: float) -> Non
 def validate(root: Path) -> None:
     """Validate the six approved imports and their structural and numeric invariants."""
     manifest = decode_json_document(
-        (root / "T01_FIXTURE_MANIFEST.json").read_text(encoding="utf-8")
+        (root / "docs/validation/T01_FIXTURE_MANIFEST.json").read_text(encoding="utf-8")
     )
     hashes = {entry["source"]: entry["sha256"] for entry in manifest["artifacts"]}
     require(

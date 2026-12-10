@@ -2652,7 +2652,7 @@ The MVP is ready for controlled demonstration and operator review only when all 
 
 **T00 status:** T00-A (installation-independent dynamic configuration architecture) and T00-B (Abuja synthetic demonstration profile) are approved and closed for the simulation MVP. The approved seed profile and profile library are listed in Section 23.13. The Go application must still validate, hash, persist, version and explicitly activate the profile during implementation; file approval is not a substitute for runtime validation.
 
-**Next task: T01 — repository, build tooling and CI.** No further site-value questionnaire or owner design gate is required before T01. Codex must implement the repository/toolchain/CI foundation exactly as specified in Sections 24.5–24.6 and use `T01_codex_handoff.md` supplied with the project artefacts.
+**Next task: T01 — repository, build tooling and CI.** No further site-value questionnaire or owner design gate is required before T01. Codex must implement the repository/toolchain/CI foundation exactly as specified in Sections 24.5–24.6 and use the handoff in `docs/handover/T01_codex_handoff.md`.
 
 Implementation order after T01 remains T02 contracts, T03 database/provider preflight and migrations, T04 typed domain/configuration validation, T05 Go site/configuration APIs, and then T06–T24 in the authoritative order. Any unresolved provider, authentication, embedding or numerical-policy detail must be handled within its scheduled task as a bounded implementation decision; do not block unrelated T01 work or silently substitute an architecture.
 
@@ -2998,14 +2998,14 @@ The synthetic Abuja profile is a fixture and seed. The implementation must still
 `T00_B_STATUS = APPROVED_FOR_SIMULATION_ONLY`  
 `INITIAL_DEMO_SITE = ABJ-COMM-SIM-001`
 `INITIAL_DEMO_PROFILE_REVISION = 1.1`
-`T01_CODEX_HANDOFF = T01_codex_handoff.md`  
+`T01_CODEX_HANDOFF = docs/handover/T01_codex_handoff.md`\
 `INITIAL_DEMO_PROFILE = T00_abuja_synthetic_site_profile_v1.1.yaml`  
 `SYNTHETIC_PROFILE_LIBRARY = T00_abuja_synthetic_profiles_v1.0.json`  
 `GLOBAL_HARDCODED_INSTALLATION_PROFILE = PROHIBITED`  
 `RUNTIME_READINESS = COMPUTED_BY_GO_ON_IMPORT`  
 `RUNTIME_ACTIVE_STATUS = REQUIRES_GO_VALIDATION_AND_EXPLICIT_ACTIVATION`  
 `NEXT_CODEX_TASK = T01`
-`T01_HANDOFF = T01_codex_handoff.md`
+`T01_HANDOFF = docs/handover/T01_codex_handoff.md`
 `T00_PROFILE_FIXTURE = config/presets/abuja-synthetic-demo.yaml`
 
 The owner authorised an Abuja synthetic baseline using engineering judgement on 2026-12-04. The approval is limited to repeatable software simulation. It does not establish a physical installation or vendor/utility facts. The old Lagos candidate remains archive-only. No further T00 owner review is required before T01.
@@ -3631,7 +3631,7 @@ Implement in this exact order:
 
 ## 24.6 T01 implementation handoff — repository, toolchain and CI only
 
-**Task status:** `READY` after T00-A/T00-B closure. **This is the only task Codex is authorised to execute next.** The detailed task prompt is also delivered as `T01_codex_handoff.md`; that file and this section must be read together.
+**Task status:** `READY` after T00-A/T00-B closure. **This is the only task Codex is authorised to execute next.** Read this section together with the detailed task prompt in `docs/handover/T01_codex_handoff.md`.
 
 ### Objective
 
@@ -3940,7 +3940,7 @@ Before a task is accepted, a reviewer or agent must verify:
 `T00_B_STATUS = APPROVED_FOR_SIMULATION_ONLY`  
 `INITIAL_DEMO_SITE = ABJ-COMM-SIM-001`
 `INITIAL_DEMO_PROFILE_REVISION = 1.1`
-`T01_CODEX_HANDOFF = T01_codex_handoff.md`  
+`T01_CODEX_HANDOFF = docs/handover/T01_codex_handoff.md`\
 `NEXT_CODEX_TASK = T01`  
 `CODEX_TASK_ORDER = T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11 → T12 → T13 → T14 → T15 → T16 → T17 → T18 → T19 → T20 → T21 → T22 → T23 → T24`  
 `CODEBASE_COMMENT_STANDARD = MANDATORY`  

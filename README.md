@@ -7,7 +7,7 @@
 
 It combines deterministic energy optimisation, renewable generation forecasting, battery energy management, diesel generator coordination, operational safety supervision and Retrieval-Augmented Generation (RAG) to support informed energy management decisions.
 
-> **Development status:** T01 repository foundation accepted. T02 contracts are in progress.
+> **Development status** by milestone, with acceptance evidence and the next implementation gate. [Implementation status](docs/status/implementation-status.md)
 
 > **Initial operating environment:** Synthetic Abuja commercial microgrid. The initial profile is for simulation and engineering validation only. It does not represent a physically installed facility.
 
@@ -111,55 +111,22 @@ Customer onboarding, PAYGo instalments and asset ownership transfer are reserved
 
 ## 6. Repository Structure
 
-```text
-gridmind-sabinus/
-├── .editorconfig
-├── .env.example
-├── .gitignore
-├── .golangci.yml
-├── AGENTS.md
-├── CONTRIBUTING.md
-├── README.md
-├── T01_codex_handoff.md
-├── projectplan.md
-├── go.mod
-├── go.sum
-├── cmd/
-│   └── api/
-├── internal/
-│   ├── api/
-│   ├── approvals/
-│   ├── assets/
-│   ├── audit/
-│   ├── auth/
-│   ├── config/
-│   ├── control/
-│   ├── dispatch/
-│   ├── events/
-│   ├── forecasting/
-│   ├── knowledge/
-│   ├── logging/
-│   ├── simulation/
-│   ├── sites/
-│   ├── storage/
-│   ├── telemetry/
-│   ├── users/
-│   └── validation/
-└── docs/
-    ├── adr/
-    ├── api/
-    ├── architecture/
-    ├── database/
-    ├── decisions/
-    ├── handover/
-    ├── limitations/
-    ├── modules/
-    ├── runbooks/
-    ├── status/
-    └── validation/
-```
+| Path | Contents |
+| --- | --- |
+| `cmd/`, `internal/` | Go API and migration entry points, application packages and generated Go API code |
+| `services/python-compute/` | Private Python service, dependencies and service tests |
+| `static/` | HTML pages, Tailwind CSS sources and JavaScript modules |
+| `api/`, `contracts/` | Public OpenAPI specification, versioned schemas and shared fixtures |
+| `config/`, `data/synthetic_profiles/` | Installation template, synthetic preset and time-series data |
+| `db/migrations/` | Reviewed Goose migrations |
+| `infra/postgres/` | Local PostgreSQL initialisation, extension checks and provider preflight |
+| `tests/contract/` | Go and Python contract validation |
+| `tests/integration/database/` | Database role, operational, telemetry and knowledge integrity fixtures |
+| `tests/frontend/`, `tests/tooling/` | Frontend asset checks and configuration-validator tests |
+| `scripts/` | Repository tooling |
+| `docs/` | Architecture, runbooks, handover, decisions and acceptance evidence |
 
-The complete directory and implementation specifications are maintained in `projectplan.md`.
+Find the guide or evidence for a particular task in the documentation index. [Documentation](docs/README.md)
 
 ## 7. Development Requirements
 
@@ -168,15 +135,14 @@ Before contributing, read:
 - [AGENTS.md](AGENTS.md) — Engineering constitution.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Development and contribution standards.
 - [projectplan.md](projectplan.md) — Master project specification.
-- [T01_codex_handoff.md](T01_codex_handoff.md) — Initial implementation instructions.
+- [First-afternoon engineer guide](docs/handover/first-afternoon-guide.md) — Repository orientation and development workflow.
 
 Do not introduce changes that violate approved architectural boundaries.
 
 ### Local quickstart
 
-Install Go, CPython and Node.js at the versions in `go.mod`, `.python-version`,
-and `.node-version`. You also need GNU Make and npm. Docker Engine and the
-Compose v2 plugin are required for the local PostgreSQL integration check.
+Install the pinned runtimes, GNU Make and npm, then run these commands from the
+repository root. [Local development runbook](docs/runbooks/local-development.md)
 
 ```sh
 make bootstrap
@@ -184,15 +150,8 @@ make check-offline
 ```
 
 Bootstrap installs the pinned dependencies and creates `.env` from
-`.env.example` if absent. It uses package registries or previously populated
-dependency caches. The offline checks run without an AI provider, Docker,
+`.env.example` if absent. The offline checks run without an AI provider, Docker
 or database credentials.
-
-Set the local database passwords in `.env` before running `make dev-up db-check`.
-On a machine where Docker requires interactive sudo, use
-`make GRIDMIND_DOCKER='sudo docker' dev-up db-check`. The local database and
-verification output are documented in
-[Local PostgreSQL Extension Verification](docs/database/local-extension-compatibility.md).
 
 | Command | Purpose |
 |---|---|
@@ -210,15 +169,12 @@ verification output are documented in
 | `make build` | Build the Go binary, Python wheel, and compiled frontend CSS. |
 | `make check-offline`, `make check` | Run formatting, generation, lint, tests and builds. `make check` also queries the running local database. |
 
-See the [database migration runbook](docs/runbooks/database-migrations.md)
-for connection setup and integration test instructions.
+Connection setup and database test commands are in the migration runbook. [Database migrations](docs/runbooks/database-migrations.md)
 Browser workflow tests under `make test-e2e` follow in T22.
 
 ## 8. Development Status
 
 The project is being implemented through controlled, testable development milestones.
-
-**Current milestone:** T03 — Database provider, migrations and typed queries.
 
 No production deployment, real equipment integration or field-validated performance claims are being made at this development stage.
 

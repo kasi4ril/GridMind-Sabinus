@@ -33,8 +33,8 @@ From the repository root after `make bootstrap`, run both suites with
 `make contracts-check`. Use the focused commands to investigate a case.
 
 ```sh
-go test -count=1 -v ./tests/contracts
-services/python-compute/.venv/bin/python -m pytest -q tests/contracts/test_shared_contracts.py
+go test -count=1 -v ./tests/contract
+services/python-compute/.venv/bin/python -m pytest -q tests/contract/test_shared_contracts.py
 ```
 
 The case name identifies each Go subtest and Python parameter. This suite

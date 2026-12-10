@@ -1,5 +1,7 @@
 .DEFAULT_GOAL := check-offline
 GO_PACKAGES := ./cmd/... ./internal/...
+CONTRACT_TESTS := tests/contract
+DATABASE_TESTS := tests/integration/database
 OAPI_CODEGEN := go tool oapi-codegen -config api/oapi-codegen.yaml
 OPENAPI_SPEC := api/openapi.yaml
 GENERATED_GO_API := internal/api/generated/public.gen.go
@@ -7,7 +9,7 @@ PYTHON_SERVICE := services/python-compute
 PYTHON := $(PYTHON_SERVICE)/.venv/bin/python
 PYTHON_CONSTRAINTS := $(PYTHON_SERVICE)/constraints.txt
 PYTHON_CONFIG := $(PYTHON_SERVICE)/pyproject.toml
-PYTHON_SOURCES := $(PYTHON_SERVICE)/app $(PYTHON_SERVICE)/tests scripts tests/tooling tests/contracts
+PYTHON_SOURCES := $(PYTHON_SERVICE)/app $(PYTHON_SERVICE)/tests scripts tests/tooling $(CONTRACT_TESTS)
 GRIDMIND_PYTHON ?= python3
 GRIDMIND_DOCKER ?= docker
 GRIDMIND_DOCKER_SOCKET ?= /var/run/docker.sock
@@ -93,18 +95,18 @@ generate-check:
 		fi
 
 format:
-	gofmt -w cmd internal tests/contracts
+	gofmt -w cmd internal $(CONTRACT_TESTS)
 	$(PYTHON) -m ruff format --config "$(PYTHON_CONFIG)" $(PYTHON_SOURCES)
 	npm run format
 
 format-check:
-	@set -eu; gridmind_unformatted=$$(gofmt -l cmd internal tests/contracts); \
+	@set -eu; gridmind_unformatted=$$(gofmt -l cmd internal $(CONTRACT_TESTS)); \
 		test -z "$$gridmind_unformatted" || { printf '%s\n' "$$gridmind_unformatted" >&2; exit 1; }
 	$(PYTHON) -m ruff format --check --config "$(PYTHON_CONFIG)" $(PYTHON_SOURCES)
 	npm run format:check
 
 lint:
-	go vet $(GO_PACKAGES) ./tests/contracts
+	go vet $(GO_PACKAGES) ./$(CONTRACT_TESTS)
 	$(PYTHON) -m ruff check --config "$(PYTHON_CONFIG)" $(PYTHON_SOURCES)
 	cd "$(PYTHON_SERVICE)" && ./.venv/bin/python -m mypy app tests
 	npm run lint
@@ -127,14 +129,14 @@ test-migrations:
 	go test -v -count=1 -run '^TestMigrationLifecycle$$' ./cmd/migrate
 
 test-db-roles: local-docker
-	@$(POSTGRES_PSQL) < tests/database/role-boundaries.sql
+	@$(POSTGRES_PSQL) < $(DATABASE_TESTS)/role-boundaries.sql
 
 test-db-schema: test-db-roles
-	@$(POSTGRES_PSQL) < tests/database/operational-integrity.sql
-	@$(POSTGRES_PSQL) < tests/database/knowledge-integrity.sql
+	@$(POSTGRES_PSQL) < $(DATABASE_TESTS)/operational-integrity.sql
+	@$(POSTGRES_PSQL) < $(DATABASE_TESTS)/knowledge-integrity.sql
 
 test-db-telemetry: local-docker
-	@$(POSTGRES_PSQL) gridmind_migration_test < tests/database/telemetry-integrity.sql
+	@$(POSTGRES_PSQL) gridmind_migration_test < $(DATABASE_TESTS)/telemetry-integrity.sql
 
 test-e2e:
 	@printf 'End-to-end workflows become available in T22.\n' >&2; exit 1
@@ -143,8 +145,8 @@ validate-configs:
 	$(PYTHON) scripts/validate_configs.py
 
 contracts-check: validate-configs
-	go test -count=1 ./tests/contracts
-	$(PYTHON) -m pytest -q tests/contracts
+	go test -count=1 ./$(CONTRACT_TESTS)
+	$(PYTHON) -m pytest -q $(CONTRACT_TESTS)
 
 build: css-build
 	mkdir -p build/go build/python

@@ -275,7 +275,7 @@ Actions and a checksum-pinned secret scanner.
   valid exchanges, structured failures and rejection boundaries.
   Review of the synthetic solver example checked interval alignment,
   power balance and battery energy transitions.
-  [Private compute tests](../../tests/contracts/test_python_compute.py)
+  [Private compute tests](../../tests/contract/test_python_compute.py)
 - Prettier, Git whitespace checks and the redacted Gitleaks 8.30.1 history
   scan passed. Maintainer review and hosted CI are pending. Runtime
   validation and the Go and Python fixture parity check follow at their
@@ -293,7 +293,7 @@ Actions and a checksum-pinned secret scanner.
   tests and builds, and all 131 contract tests. The 32 new cases verify
   the SSE example frames, cursor syntax and BIGINT precision, event
   payload and permission mappings, and approval lifecycle constraints.
-  [Public contract tests](../../tests/contracts/test_public_openapi.py)
+  [Public contract tests](../../tests/contract/test_public_openapi.py)
 - Prettier, Git whitespace checks and the redacted Gitleaks 8.30.1
   history scan passed. Maintainer review and hosted CI are pending.
   T03.8 supplies the outbox and cursor tables. T14 verifies transactional
@@ -370,7 +370,7 @@ live acceptance checks.
   assertions and transactional rollback. It exercises a hypertable write,
   continuous aggregate creation, refresh and retention policy registration,
   cosine search and IVFFlat index creation.
-  [Provider probe](../../infra/postgres/provider-preflight.sql)
+  [Provider probe](../../infra/postgres/preflight/provider-preflight.sql)
 - The probe passed on a disposable local PostgreSQL 18.7 database with
   TimescaleDB 2.32.2 and pgvector 0.8.1 as a non-superuser migration login.
   TimescaleDB and pgvector were installed in separate schemas. The test
@@ -453,7 +453,7 @@ including the two deferred managed checks.
   migration ledger access, and absent default table grants. The CI
   workflow lint and Git whitespace checks passed. Hosted verification
   remains pending.
-  [Database role tests](../../tests/database/role-boundaries.sql)
+  [Database role tests](../../tests/integration/database/role-boundaries.sql)
 
 ## T03.5 Operational tables
 
@@ -471,7 +471,7 @@ the current run remain.
   isolation, runtime grants, critical load protection, dispatch and
   approval bindings, and scoped request reservations. All fixture
   writes rolled back.
-  [Operational integrity tests](../../tests/database/operational-integrity.sql)
+  [Operational integrity tests](../../tests/integration/database/operational-integrity.sql)
 - Offline checks passed for the staged change before the SQL rename.
   Workflow lint and Git whitespace checks passed after it. Hosted
   execution and maintainer review remain pending.
@@ -495,7 +495,7 @@ in the current run remain.
   one-hour end offset and ran the job. The materialized readings matched
   the expected average, minimum, maximum and count. Replays stayed
   separate and the current hour remained out of the summary.
-  [Telemetry integrity fixture](../../tests/database/telemetry-integrity.sql)
+  [Telemetry integrity fixture](../../tests/integration/database/telemetry-integrity.sql)
 - Fresh install, version 2 upgrade, repeat apply, the schema regression
   fixtures and workflow lint passed on the pinned local stack. Raw
   retention is disabled. Hosted CI and managed validation remain pending.
@@ -517,19 +517,43 @@ project steps remain, including the two deferred managed checks.
   The fixture waits for a successful run started after its readings commit.
   Initial, repeat and concurrent fixtures passed on version 5. The policy
   remained scheduled and reported four successful runs and zero failures.
-  [Telemetry integrity fixture](../../tests/database/telemetry-integrity.sql)
+  [Telemetry integrity fixture](../../tests/integration/database/telemetry-integrity.sql)
 - `make test-migrations` passed the lifecycle test. The role, operational
   and knowledge SQL fixtures passed through `psql` on both the fresh and
   upgraded databases. The knowledge fixture verified the publication and
   embedding-profile filters, vector dimensions, collection ownership,
   citation fields, full-text and cosine matching, and append-only retrieval
   privileges.
-  [Knowledge integrity fixture](../../tests/database/knowledge-integrity.sql)
+  [Knowledge integrity fixture](../../tests/integration/database/knowledge-integrity.sql)
 - `make check-offline` passed, including Go and Python contract checks,
   service tests, frontend asset checks and builds. Maintainer review,
   hosted CI and managed validation remain pending. The next local step is
   T03.8 for audit, outbox and approval validation records.
   [Migration runbook](../runbooks/database-migrations.md)
+
+## Repository layout maintenance
+
+On 2026-12-10 the repository layout was reorganised from the accepted T03.7
+checkpoint `bb366f2`. T03.8 remains the next implementation step.
+
+- The T01 handoff and import manifest were moved into the handover and
+  validation directories and compared byte for byte with their originals.
+  Validation found all six canonical imports at their approved paths and
+  verified their hashes.
+  [Documentation index](../README.md)
+- Contract tests now live in `tests/contract/` and database regression fixtures
+  in `tests/integration/database/`. Provider preflight SQL is beside its Go
+  and Python checks in `infra/postgres/preflight/`. The developer runbook
+  collects bootstrap and service procedures in one place.
+  [Local development](../runbooks/local-development.md)
+- `make bootstrap` and `make check-offline` passed from the primary checkout,
+  including Go and Python contract tests and generated API verification.
+  Local Markdown links and targeted documentation formatting passed.
+- On disposable PostgreSQL 17.12 with TimescaleDB 2.32.2 and pgvector 0.8.7,
+  `make test-migrations` and the relocated database Make targets passed
+  using a native `psql` runner. Fresh version 5 installation, upgrade from
+  version 4, concurrent telemetry checks, and the relocated rollback probe
+  also passed. Hosted CI and managed-provider verification remain pending.
 
 ## T24 release handover reminder
 

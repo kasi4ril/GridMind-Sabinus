@@ -110,4 +110,4 @@ pairs, and the actual SSE example frames. T03.8 supplies the outbox and
 cursor tables. T14 implements and tests transactional publication,
 authorisation, reconnect and replay with PostgreSQL. T18 and T20
 integrate the browser client.
-[Public contract tests](../../tests/contracts/test_public_openapi.py)
+[Public contract tests](../../tests/contract/test_public_openapi.py)

@@ -58,7 +58,7 @@ Documentation reviewed on 2026-12-10.
    ```sh
    PGSERVICE=gridmind_preflight_admin PGCONNECT_TIMEOUT=10 \
      psql -X --set=preflight_database=staging_db_name \
-     --file=infra/postgres/provider-preflight.sql
+     --file=infra/postgres/preflight/provider-preflight.sql
    ```
 
 4. Record the redacted results and exit status. Confirm the version output,
@@ -66,7 +66,7 @@ Documentation reviewed on 2026-12-10.
    `to_regnamespace('gridmind_provider_probe')` returns null and that the
    reported job IDs are absent from `timescaledb_information.jobs`.
 
-The [probe](../../infra/postgres/provider-preflight.sql) exits on the first
+The [probe](../../infra/postgres/preflight/provider-preflight.sql) exits on the first
 error and requires a matching database name before running DDL. It inserts
 synthetic power samples into a hypertable, creates an hourly continuous
 aggregate, registers its refresh policy and a hypertable retention policy,
