@@ -25,19 +25,77 @@ numeric values, including overflow when decoding a valid JSON number.
 The wire objects reject undeclared members.
 [Shared definitions](common.schema.json) · [Installation schema](../../site-installation/v1/schema.json)
 
-Go assigns a `request_id` to each immutable request and uses
-`correlation_id` to link related work. A response echoes both values and
-`contract_version`. The request carries `deadline_at` on the UTC wall
-clock. Apply the configured request size and runtime limits before
-starting computation. Cancel work when the remaining deadline expires.
-T02.5 specifies HTTP headers, timeout and retry policy, and failures
-before a request can be accepted.
+## HTTP transport
 
-An accepted forecast, ingestion, retrieval or Copilot request returns
-`COMPLETED` with a typed `result`, or `ERROR` with a stable code and a
-sanitised message. The solver uses its own outcome codes. Keep credentials,
-source contents, full prompts, provider payloads and stack traces out of
-errors and logs.
+Use UTF-8 `application/json` on the private POST routes. Authenticate the
+Go service on each attempt. When the deployment uses the configured
+service token, send it as an `Authorization: Bearer` credential. Use
+mutual TLS where configured. Keep service credentials in the private
+deployment.
+
+| Header | Request and response behaviour |
+|---|---|
+| `X-Request-ID` | UUID of the immutable compute call. Match the JSON `request_id` on every attempt. |
+| `X-Correlation-ID` | Go workflow trace UUID. Match the JSON `correlation_id` and retain it across related calls. |
+| `Retry-After` | Optional response delay in whole nonnegative seconds for 429 or 503. |
+
+Go sends both ID headers and matching body fields. Python checks the
+headers against the body before accepting the call and echoes the IDs
+in the typed response and its headers. For errors without an operation
+response, echo only a validated header pair from an authorised Go
+request. Go validates the returned IDs, schema, and HTTP status and
+code pairing before consuming an outcome or retrying a refusal. Keep
+unauthenticated or malformed identifiers out of responses and logs.
+
+An exchange that yields a typed operation response uses HTTP 200.
+Forecast, ingestion, retrieval and Copilot use `COMPLETED` with a typed
+`result` or `ERROR` with a stable code and safe message. A solver
+infeasibility or time limit reached inside the wall budget is also a
+typed result. Go decides application fallback and public error
+handling. Reserve non-2xx responses for exchanges without a typed
+operation result. Keep source contents, prompts, provider responses and
+stack traces out of errors.
+[HTTP error schema](transport-error.schema.json) · [Public error mapping](../../../docs/api/reliability.md)
+
+| HTTP status | Code |
+|---|---|
+| 400 | `INVALID_REQUEST`, `VALIDATION_ERROR` |
+| 401 | `UNAUTHENTICATED` |
+| 403 | `FORBIDDEN` |
+| 409 | `REQUEST_ID_CONFLICT` |
+| 413 | `BODY_TOO_LARGE` |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` |
+| 429 | `RATE_LIMITED` |
+| 500 | `INTERNAL_ERROR` |
+| 503 | `SERVICE_UNAVAILABLE` |
+| 504 | `DEADLINE_EXCEEDED` |
+
+## Deadlines and safe retries
+
+Go sets the UTC wall-clock `deadline_at` before the first attempt.
+Bound it by `PYTHON_COMPUTE_TIMEOUT_SECONDS` and the time remaining in
+the parent workflow after reserving time to process the response.
+Connection setup, reading, backoff and all attempts share this
+deadline. Python uses the shorter of its configured budget and the
+remaining wall time for admission and computation. Reject an elapsed
+deadline and stop work on cancellation within the worker limits.
+Discard late results. The solver runtime limit also respects
+`SOLVER_MAX_TIME_SECONDS` and leaves time to return the result.
+
+Go may retry an explicitly temporary transport failure or a valid 429
+`RATE_LIMITED` or 503 `SERVICE_UNAVAILABLE` response when the configured
+attempt and deadline budgets allow. Wait at least `Retry-After` when
+supplied. Use the exact same body, request and correlation IDs, and
+original deadline. The retry allowlist excludes typed compute outcomes
+and schema or identifier mismatches. A changed configuration, forecast
+or policy requires a new immutable request and request ID.
+
+Go owns the result's application effect. Guard candidate persistence by
+request ID and stage ingestion idempotently against its Go job
+identity. A known ID bound to different inputs yields
+`REQUEST_ID_CONFLICT`. A repeated stateless calculation can supply a
+single accepted result to Go.
+[Compute budgets and retry policy](../../../projectplan.md#1012-internal-python-compute-service-configuration)
 
 ## Forecast one target
 

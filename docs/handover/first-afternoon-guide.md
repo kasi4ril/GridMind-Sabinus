@@ -22,8 +22,9 @@ Trace an operation from its public OpenAPI route and permission to its
 payload schema and validation tests. The private compute guide follows
 the Go-to-Python handoff for forecasts, solver candidates and knowledge
 work. The SSE guide follows a site snapshot through event delivery and
-reconnect.
-[Public API guide](../api/README.md) · [Private compute guide](../../contracts/python-compute/v1/README.md) · [SSE guide](../api/sse.md)
+reconnect. Use the reliability guide to trace a request ID, interpret
+an error code or recover a keyed action.
+[Public API guide](../api/README.md) · [Private compute guide](../../contracts/python-compute/v1/README.md) · [SSE guide](../api/sse.md) · [API reliability guide](../api/reliability.md)
 
 Follow the task sequence in `projectplan.md`. Do not skip tasks or introduce
 unapproved scope changes.

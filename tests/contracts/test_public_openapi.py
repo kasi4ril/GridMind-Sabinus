@@ -174,6 +174,133 @@ def test_action_contract_records_permission_and_retry_key(
     )
 
 
+ERROR_RESPONSES = {
+    "400": (
+        "InvalidRequest",
+        {"INVALID_REQUEST", "VALIDATION_ERROR", "INVALID_IDEMPOTENCY_KEY"},
+    ),
+    "401": ("Unauthenticated", {"UNAUTHENTICATED"}),
+    "403": ("Forbidden", {"FORBIDDEN"}),
+    "404": ("NotFound", {"NOT_FOUND"}),
+    "409": (
+        "Conflict",
+        {"STATE_CONFLICT", "IDEMPOTENCY_CONFLICT", "IDEMPOTENCY_IN_PROGRESS"},
+    ),
+    "413": ("BodyTooLarge", {"BODY_TOO_LARGE"}),
+    "415": ("UnsupportedMediaType", {"UNSUPPORTED_MEDIA_TYPE"}),
+    "429": ("TooManyRequests", {"RATE_LIMITED"}),
+    "500": ("InternalError", {"INTERNAL_ERROR"}),
+    "502": ("BadGateway", {"INVALID_DEPENDENCY_RESPONSE"}),
+    "503": ("Unavailable", {"SERVICE_UNAVAILABLE"}),
+    "504": ("GatewayTimeout", {"DEPENDENCY_TIMEOUT"}),
+}
+RETRY_AFTER_STATUSES = {"409", "429", "503"}
+
+
+def test_operational_routes_publish_shared_error_responses(
+    contract: dict[str, Any],
+) -> None:
+    """All operational routes use the declared JSON response for each failure."""
+    for path, methods in contract["paths"].items():
+        if path in PROBES:
+            continue
+        for operation in methods.values():
+            responses = operation["responses"]
+            assert {"401", "403", "429", "500", "503"} <= responses.keys(), path
+            if operation.get("parameters") or "requestBody" in operation:
+                assert "400" in responses, path
+            if "requestBody" in operation:
+                assert {"413", "415"} <= responses.keys(), path
+            if operation["operationId"] in {"searchKnowledge", "askCopilot"}:
+                assert {"502", "504"} <= responses.keys(), path
+
+            key = {"$ref": "#/components/parameters/IdempotencyKey"}
+            if key in operation.get("parameters", []):
+                assert "409" in responses, path
+
+            for status, response in responses.items():
+                if status.startswith(("4", "5")):
+                    name, _ = ERROR_RESPONSES[status]
+                    assert response == {"$ref": f"#/components/responses/{name}"}
+
+
+@pytest.mark.parametrize("status", ERROR_RESPONSES)
+def test_public_error_code_matches_its_http_response(
+    contract: dict[str, Any], schema_registry: Registry[Any], status: str
+) -> None:
+    """A status-specific code and the HTTP attempt ID identify each failure."""
+    name, codes = ERROR_RESPONSES[status]
+    response = contract["components"]["responses"][name]
+    headers = {"X-Request-ID": {"$ref": "#/components/headers/RequestId"}}
+    if status in RETRY_AFTER_STATUSES:
+        headers["Retry-After"] = {"$ref": "#/components/headers/RetryAfter"}
+    assert response["headers"] == headers
+    assert contract["components"]["headers"]["RequestId"]["required"] is True
+
+    response_uri = f"{OPENAPI.as_uri()}#/components/responses/{name}"
+    validator = Draft202012Validator(
+        {"$ref": f"{response_uri}/content/application~1json/schema"},
+        registry=schema_registry,
+    )
+    for code in codes:
+        validator.validate(
+            {"success": False, "error": {"code": code, "message": "Request failed."}}
+        )
+
+    mismatched_code = "STATE_CONFLICT" if status == "400" else "VALIDATION_ERROR"
+    assert not validator.is_valid(
+        {
+            "success": False,
+            "error": {"code": mismatched_code, "message": "Request failed."},
+        }
+    )
+
+
+def test_public_error_body_has_only_safe_fields(
+    schema_registry: Registry[Any],
+) -> None:
+    """Structured validation failures keep the existing Go envelope shape."""
+    validator = _schema(schema_registry, "ErrorResponse")
+    detail = {"field": "site_id", "message": "A site ID is required."}
+    error = {
+        "code": "VALIDATION_ERROR",
+        "message": "One or more fields failed validation",
+        "details": [detail],
+    }
+    envelope = {"success": False, "error": error}
+    validator.validate(envelope)
+    assert not validator.is_valid(envelope | {"success": True})
+    assert not validator.is_valid(envelope | {"data": {}})
+    assert not validator.is_valid(envelope | {"error": error | {"cause": "diagnostic"}})
+    assert not validator.is_valid(envelope | {"error": error | {"message": "  "}})
+    assert not validator.is_valid(
+        envelope | {"error": error | {"details": [detail | {"value": "raw input"}]}}
+    )
+
+
+def test_retry_after_is_optional_whole_seconds(contract: dict[str, Any]) -> None:
+    """A server can provide a minimum wait when it knows the retry delay."""
+    retry_after = contract["components"]["headers"]["RetryAfter"]
+    assert not retry_after.get("required", False)
+    validator = Draft202012Validator(retry_after["schema"])
+    validator.validate(0)
+    validator.validate(10)
+    assert not validator.is_valid(-1)
+    assert not validator.is_valid(1.5)
+
+
+def test_idempotency_key_accepts_one_bounded_ascii_token(
+    contract: dict[str, Any],
+) -> None:
+    """Syntax keeps empty, joined or unsafe header values out of the retry scope."""
+    key = contract["components"]["parameters"]["IdempotencyKey"]
+    validator = Draft202012Validator(key["schema"])
+    for value in (SITE_ID, "Retry_1.a~-", "a" * 128):
+        validator.validate(value)
+    for value in ("", " ", "a b", "a,b", "a\n", "café", "a" * 129, 15):
+        assert not validator.is_valid(value)
+
+
 def test_state_cursor_and_stream_reconnect_contract(
     contract: dict[str, Any], schema_registry: Registry[Any]
 ) -> None:

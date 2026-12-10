@@ -3,6 +3,10 @@
   "$id": "https://gridmind.local/schemas/python-compute/v1/common.schema.json",
   "title": "GridMind private compute v1 shared definitions",
   "$defs": {
+    "ContractVersion": {
+      "const": "v1",
+      "description": "Version of the private compute wire contract."
+    },
     "RequestMetadata": {
       "type": "object",
       "required": [
@@ -12,21 +16,18 @@
         "deadline_at"
       ],
       "properties": {
-        "contract_version": {
-          "const": "v1",
-          "description": "Version of the private compute wire contract."
-        },
+        "contract_version": { "$ref": "#/$defs/ContractVersion" },
         "request_id": {
           "$ref": "#/$defs/Uuid",
-          "description": "Go-issued ID for one immutable compute request."
+          "description": "Go-issued UUID for one immutable compute request. Matches the X-Request-ID header on every attempt."
         },
         "correlation_id": {
-          "$ref": "#/$defs/Label",
-          "description": "Go-supplied trace identifier shared by related calls."
+          "$ref": "#/$defs/Uuid",
+          "description": "Go workflow trace UUID shared by related calls. Matches the X-Correlation-ID header."
         },
         "deadline_at": {
           "$ref": "#/$defs/UtcTimestamp",
-          "description": "Absolute wall-clock deadline. Simulation time has its own fields."
+          "description": "Absolute UTC wall-clock deadline for all attempts of this immutable request. Simulation time has its own fields."
         }
       }
     },
@@ -34,11 +35,11 @@
       "type": "object",
       "required": ["contract_version", "request_id", "correlation_id"],
       "properties": {
-        "contract_version": { "const": "v1" },
+        "contract_version": { "$ref": "#/$defs/ContractVersion" },
         "request_id": { "$ref": "#/$defs/Uuid" },
-        "correlation_id": { "$ref": "#/$defs/Label" }
+        "correlation_id": { "$ref": "#/$defs/Uuid" }
       },
-      "description": "Echoes the version and identifiers of the accepted request."
+      "description": "Echoes the version and identifiers of the accepted request. The HTTP response headers carry the same identifiers."
     },
     "OperationResponse": {
       "$ref": "#/$defs/ResponseMetadata",
@@ -62,7 +63,7 @@
           "description": "Safe summary for Go. Omit source text, raw inputs, secrets, provider payloads and stack traces."
         }
       },
-      "description": "Structured failure of an accepted compute request. The transport contract defines HTTP and retry handling."
+      "description": "Safe error details for Go. The enclosing schema identifies a compute outcome or a failed HTTP exchange."
     },
     "Label": {
       "type": "string",

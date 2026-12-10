@@ -111,6 +111,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites:
@@ -134,6 +138,10 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
     post:
@@ -163,6 +171,14 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites/{site_id}:
@@ -186,6 +202,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
     patch:
@@ -217,6 +237,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites/{site_id}/assets:
@@ -243,6 +271,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites/{site_id}/configuration:
@@ -267,6 +299,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/admin/sites/{site_id}/configuration:
@@ -300,6 +336,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites/{site_id}/configuration/versions:
@@ -328,6 +372,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
     post:
@@ -361,6 +409,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites/{site_id}/configuration/versions/{version_id}:
@@ -394,6 +450,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites/{site_id}/configuration/versions/{version_id}/validate:
@@ -422,6 +486,10 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites/{site_id}/configuration/versions/{version_id}/submit:
@@ -450,6 +518,10 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites/{site_id}/configuration/versions/{version_id}/approve:
@@ -478,6 +550,10 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/sites/{site_id}/configuration/versions/{version_id}/activate:
@@ -506,6 +582,10 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/admin/users:
@@ -528,6 +608,10 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/admin/users/{user_id}/roles:
@@ -560,6 +644,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/simulation/start:
@@ -592,6 +684,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/simulation/pause:
@@ -624,6 +724,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/simulation/step:
@@ -656,6 +764,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/simulation/reset:
@@ -688,6 +804,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/simulation/scenarios:
@@ -720,6 +844,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/dispatch/current:
@@ -744,6 +876,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/dispatch/history:
@@ -770,6 +906,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/stream:
@@ -799,6 +939,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/approvals:
@@ -825,6 +969,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/approvals/{approval_id}/approve:
@@ -859,6 +1007,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/approvals/{approval_id}/reject:
@@ -892,6 +1048,14 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/knowledge/collections:
@@ -910,6 +1074,10 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/knowledge/documents:
@@ -935,6 +1103,10 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
     post:
@@ -971,6 +1143,10 @@ paths:
           $ref: "#/components/responses/BodyTooLarge"
         "415":
           $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/knowledge/documents/{document_id}:
@@ -995,6 +1171,10 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/knowledge/documents/{document_id}/approve:
@@ -1022,6 +1202,10 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/knowledge/documents/{document_id}/reprocess:
@@ -1049,6 +1233,10 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
         "503":
           $ref: "#/components/responses/Unavailable"
   /api/v1/knowledge/search:
@@ -1075,8 +1263,20 @@ paths:
           $ref: "#/components/responses/Unauthenticated"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
         "503":
           $ref: "#/components/responses/Unavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
   /api/v1/copilot/ask:
     post:
       operationId: askCopilot
@@ -1104,16 +1304,36 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalError"
+        "502":
+          $ref: "#/components/responses/BadGateway"
         "503":
           $ref: "#/components/responses/Unavailable"
+        "504":
+          $ref: "#/components/responses/GatewayTimeout"
 
 components:
   headers:
     RequestId:
-      description: Correlates the response with Go request logs and any audit records.
+      description: >-
+        Opaque Go request ID for this HTTP attempt. Use it to find the request log
+        and associated workflow trace. An idempotent replay has its own request ID.
+      required: true
       schema:
         type: string
         minLength: 1
+    RetryAfter:
+      description: Minimum delay in whole seconds before an eligible retry.
+      schema:
+        type: integer
+        minimum: 0
   parameters:
     SiteId:
       name: site_id
@@ -1172,11 +1392,17 @@ components:
     IdempotencyKey:
       name: Idempotency-Key
       in: header
-      description: "Client-supplied key for one logical action. Reuse it for an identical retry. A conflicting request with the same key receives 409."
+      description: >-
+        One opaque, case-sensitive ASCII key for a logical mutation. Supply the same
+        key and operation inputs on retry. Go scopes replay to the authenticated
+        actor, operation and authorised site or collection. A different input or
+        an identical request still in progress receives its corresponding 409.
       required: true
       schema:
         type: string
         minLength: 1
+        maxLength: 128
+        not: { pattern: "[^A-Za-z0-9._~-]" }
     Cursor:
       name: cursor
       in: query
@@ -1625,14 +1851,29 @@ components:
                   data:
                     $ref: "#/components/schemas/CopilotAnswer"
     InvalidRequest:
-      description: "The request could not be parsed or failed validation."
+      description: "The request is malformed, fails validation or lacks a valid required idempotency key."
       headers:
         X-Request-ID:
           $ref: "#/components/headers/RequestId"
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        {
+                          enum:
+                            [
+                              INVALID_REQUEST,
+                              VALIDATION_ERROR,
+                              INVALID_IDEMPOTENCY_KEY,
+                            ],
+                        }
     Unauthenticated:
       description: "The operation requires an authenticated application identity."
       headers:
@@ -1641,7 +1882,14 @@ components:
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: UNAUTHENTICATED }
     Forbidden:
       description: "The caller lacks a required permission or access to the selected site or collection."
       headers:
@@ -1650,52 +1898,172 @@ components:
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: FORBIDDEN }
     NotFound:
-      description: "The requested resource is absent from the authorised scope."
+      description: "The resource is absent from the authorised scope."
       headers:
         X-Request-ID:
           $ref: "#/components/headers/RequestId"
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: NOT_FOUND }
     Conflict:
-      description: "The current resource state or an earlier use of the idempotency key conflicts with the request."
+      description: "The current resource state conflicts, a key binds different inputs, or an identical keyed request is still in progress. Retry-After applies to the in-progress outcome when a delay is known."
       headers:
         X-Request-ID:
           $ref: "#/components/headers/RequestId"
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        {
+                          enum:
+                            [
+                              STATE_CONFLICT,
+                              IDEMPOTENCY_CONFLICT,
+                              IDEMPOTENCY_IN_PROGRESS,
+                            ],
+                        }
     BodyTooLarge:
-      description: "The upload exceeds the configured request size limit."
+      description: "The request exceeds the configured body size limit."
       headers:
         X-Request-ID:
           $ref: "#/components/headers/RequestId"
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: BODY_TOO_LARGE }
     UnsupportedMediaType:
-      description: "The uploaded file's media type or content signature is unsupported."
+      description: "The request media type or uploaded content signature is unsupported."
       headers:
         X-Request-ID:
           $ref: "#/components/headers/RequestId"
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: UNSUPPORTED_MEDIA_TYPE }
+    TooManyRequests:
+      description: "A configured request limit was reached."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: RATE_LIMITED }
+    InternalError:
+      description: "Go could not produce an outcome because of an unexpected internal failure."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: INTERNAL_ERROR }
+    BadGateway:
+      description: "A required dependency returned an invalid response."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: INVALID_DEPENDENCY_RESPONSE }
     Unavailable:
-      description: "The service or a required dependency is unavailable."
+      description: "The service or a required dependency is temporarily unavailable."
+      headers:
+        X-Request-ID:
+          $ref: "#/components/headers/RequestId"
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: SERVICE_UNAVAILABLE }
+    GatewayTimeout:
+      description: "A required dependency exceeded its deadline before the workflow could return an outcome."
       headers:
         X-Request-ID:
           $ref: "#/components/headers/RequestId"
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponse"
+              - type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { const: DEPENDENCY_TIMEOUT }
   schemas:
     # Use shared scalars for fields whose wire representation carries a unit or clock.
     Uuid:
@@ -1936,34 +2304,44 @@ components:
           description: Typed operation result in the corresponding response component.
     FieldError:
       type: object
+      additionalProperties: false
       required: [field, message]
       properties:
         field:
           type: string
-          description: Field or path the caller can correct.
+          pattern: "\\S"
+          description: Name or path of a documented request field the caller can correct.
         message:
           type: string
-          description: Safe explanation of the validation failure.
+          pattern: "\\S"
+          description: Safe explanation without the rejected input value.
+    APIError:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Z]"
+          not: { pattern: "[^A-Z0-9_]" }
+          description: Stable machine-readable code restricted by the HTTP response.
+        message:
+          type: string
+          pattern: "\\S"
+          description: Safe summary suitable for display to the caller.
+        details:
+          type: array
+          items: { $ref: "#/components/schemas/FieldError" }
     ErrorResponse:
       type: object
-      description: Error details for the caller. The X-Request-ID header supports tracing.
+      additionalProperties: false
+      description: >-
+        JSON application error. The X-Request-ID response header identifies
+        the HTTP attempt.
       required: [success, error]
       properties:
         success: { type: boolean, const: false }
-        error:
-          type: object
-          required: [code, message]
-          properties:
-            code:
-              type: string
-              minLength: 1
-              description: Stable programmatic error code.
-            message:
-              type: string
-              description: Safe explanation suitable for display to the caller.
-            details:
-              type: array
-              items: { $ref: "#/components/schemas/FieldError" }
+        error: { $ref: "#/components/schemas/APIError" }
     Liveness:
       type: object
       required: [status, service]

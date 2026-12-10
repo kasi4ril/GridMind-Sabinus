@@ -3,7 +3,7 @@
     "request": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000001",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "deadline_at": "2026-02-01T12:00:00Z",
       "input": {
         "site_id": "10000000-0000-4000-8000-000000000101",
@@ -47,7 +47,7 @@
     "response": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000001",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "status": "COMPLETED",
       "result": {
         "input": {
@@ -101,7 +101,7 @@
     "request": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000002",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "deadline_at": "2026-02-01T12:00:00Z",
       "input": {
         "site_id": "10000000-0000-4000-8000-000000000101",
@@ -351,7 +351,7 @@
     "response": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000002",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "input": {
         "site_id": "10000000-0000-4000-8000-000000000101",
         "site_configuration_version_id": "10000000-0000-4000-8000-000000000102",
@@ -523,7 +523,7 @@
     "request": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000003",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "deadline_at": "2026-02-01T12:00:00Z",
       "ingestion_job_id": "10000000-0000-4000-8000-000000000404",
       "document": {
@@ -554,7 +554,7 @@
     "response": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000003",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "status": "COMPLETED",
       "result": {
         "ingestion_job_id": "10000000-0000-4000-8000-000000000404",
@@ -600,7 +600,7 @@
     "request": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000004",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "deadline_at": "2026-02-01T12:00:00Z",
       "query": "What is the provenance of the example demand trace?",
       "collections": [
@@ -623,7 +623,7 @@
     "response": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000004",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "status": "COMPLETED",
       "result": {
         "retrieval_version": "fixture-retrieval-v1",
@@ -665,7 +665,7 @@
     "request": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000005",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "deadline_at": "2026-02-01T12:00:00Z",
       "question": "What is the forecast demand for the first simulated interval?",
       "model": {
@@ -722,7 +722,7 @@
     "response": {
       "contract_version": "v1",
       "request_id": "10000000-0000-4000-8000-000000000005",
-      "correlation_id": "fixture-correlation",
+      "correlation_id": "10000000-0000-4000-8000-000000000006",
       "status": "COMPLETED",
       "result": {
         "model": {

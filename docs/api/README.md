@@ -35,9 +35,9 @@ Operational route definitions become callable as their Go workflows land.
   `X-Request-ID` for tracing. A 401 means the caller should authenticate,
   a 403 signals denied access, and a 409 signals a conflicting action or
   resource state.
-- Keep the same `Idempotency-Key` when retrying the same logical mutation.
-  Generate a new key for a new action. T02.5 finalises the shared error,
-  timeout, correlation and idempotency conventions.
+- Repeat a keyed mutation with the same inputs and key to recover the
+  recorded outcome. The reliability guide lists status codes, timeout
+  rules and the retry workflow. [API reliability guide](reliability.md)
 
 ## Installation versions
 

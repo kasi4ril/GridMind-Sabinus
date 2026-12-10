@@ -99,6 +99,73 @@ def test_reference_payloads(
 
 
 @pytest.mark.parametrize("operation", OPERATIONS)
+def test_compute_outcome_echoes_go_workflow_identifiers(
+    validators: dict[tuple[str, str], Draft202012Validator], operation: str
+) -> None:
+    """Private outcomes retain the immutable request UUID and workflow trace UUID."""
+    example = EXAMPLES[operation]
+    for field in ("contract_version", "request_id", "correlation_id"):
+        assert example["request"][field] == example["response"][field]
+    for direction in DIRECTIONS:
+        invalid = example[direction] | {"correlation_id": "unverified-client-text"}
+        assert not validators[operation, direction].is_valid(invalid)
+
+
+PRIVATE_HTTP_ERRORS = {
+    "INVALID_REQUEST": (400, False),
+    "VALIDATION_ERROR": (400, False),
+    "UNAUTHENTICATED": (401, False),
+    "FORBIDDEN": (403, False),
+    "REQUEST_ID_CONFLICT": (409, False),
+    "BODY_TOO_LARGE": (413, False),
+    "UNSUPPORTED_MEDIA_TYPE": (415, False),
+    "RATE_LIMITED": (429, True),
+    "INTERNAL_ERROR": (500, False),
+    "SERVICE_UNAVAILABLE": (503, True),
+    "DEADLINE_EXCEEDED": (504, False),
+}
+
+
+def test_private_http_error_codes_and_retry_eligibility(
+    schemas: dict[str, Any], registry: Registry
+) -> None:
+    """Check private status mappings and limit retries to transient refusals."""
+    schema = schemas["transport-error.schema.json"]
+    codes = schema["properties"]["error"]["properties"]["code"]["oneOf"]
+    assert len(codes) == len(PRIVATE_HTTP_ERRORS)
+    assert {
+        code["const"]: (code["x-http-status"], code.get("x-retryable", False))
+        for code in codes
+    } == PRIVATE_HTTP_ERRORS
+
+    validator = Draft202012Validator(schema, registry=registry)
+    for code in PRIVATE_HTTP_ERRORS:
+        validator.validate(
+            {
+                "contract_version": "v1",
+                "error": {"code": code, "message": "Call failed."},
+            }
+        )
+
+
+def test_private_http_error_rejects_untrusted_fields_and_compute_outcomes(
+    schemas: dict[str, Any], registry: Registry
+) -> None:
+    """Transport rejection stands alone even when a request cannot be decoded."""
+    validator = Draft202012Validator(
+        schemas["transport-error.schema.json"], registry=registry
+    )
+    error = {"code": "INVALID_REQUEST", "message": "Invalid request identifiers."}
+    payload = {"contract_version": "v1", "error": error}
+    validator.validate(payload)
+    assert not validator.is_valid(payload | {"contract_version": "v2"})
+    assert not validator.is_valid(payload | {"request_id": "unverified-client-text"})
+    assert not validator.is_valid(payload | {"result": {}})
+    assert not validator.is_valid(payload | {"error": error | {"stack": "diagnostic"}})
+    assert not validator.is_valid(payload | {"error": error | {"code": "INFEASIBLE"}})
+
+
+@pytest.mark.parametrize("operation", OPERATIONS)
 def test_structured_service_error(
     validators: dict[tuple[str, str], Draft202012Validator], operation: str
 ) -> None:
