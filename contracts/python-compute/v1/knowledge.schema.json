@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/knowledge.schema.json",
+  "title": "GridMind private compute v1 knowledge definitions",
+  "$defs": {
+    "Collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["collection_id", "collection_slug"],
+      "properties": {
+        "collection_id": { "$ref": "common.schema.json#/$defs/Uuid" },
+        "collection_slug": {
+          "enum": ["general_engineering", "gridmind_project"]
+        }
+      }
+    },
+    "DocumentRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_id",
+        "document_version",
+        "collection",
+        "title",
+        "source_sha256",
+        "authority_category"
+      ],
+      "properties": {
+        "document_id": { "$ref": "common.schema.json#/$defs/Uuid" },
+        "document_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "collection": { "$ref": "#/$defs/Collection" },
+        "title": { "$ref": "common.schema.json#/$defs/Label" },
+        "source_sha256": {
+          "$ref": "common.schema.json#/$defs/Sha256",
+          "description": "Digest of the original source bytes."
+        },
+        "authority_category": {
+          "enum": [
+            "REGULATORY",
+            "MANUFACTURER",
+            "APPROVED_PROJECT_POLICY",
+            "TECHNICAL_RESEARCH",
+            "DESIGN_ASSUMPTION"
+          ]
+        },
+        "source_issuer": { "$ref": "common.schema.json#/$defs/Label" },
+        "equipment": { "$ref": "#/$defs/Equipment" },
+        "publication_date": { "type": "string", "format": "date" },
+        "effective_from": { "type": "string", "format": "date" },
+        "effective_to": { "type": "string", "format": "date" }
+      }
+    },
+    "Equipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "dependentRequired": { "equipment_model": ["manufacturer"] },
+      "properties": {
+        "manufacturer": { "$ref": "common.schema.json#/$defs/Label" },
+        "equipment_model": { "$ref": "common.schema.json#/$defs/Label" },
+        "asset_class": { "$ref": "common.schema.json#/$defs/Label" }
+      }
+    },
+    "Location": {
+      "type": "object",
+      "additionalProperties": false,
+      "dependentRequired": {
+        "page_start": ["page_end"],
+        "page_end": ["page_start"]
+      },
+      "properties": {
+        "section": {
+          "$ref": "common.schema.json#/$defs/Label",
+          "description": "Source section or heading path when available."
+        },
+        "page_start": { "$ref": "common.schema.json#/$defs/PositiveInteger" },
+        "page_end": { "$ref": "common.schema.json#/$defs/PositiveInteger" }
+      },
+      "description": "Inclusive, one-based source pages. Omit page fields when the source has no reliable pagination."
+    },
+    "EmbeddingProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_version",
+        "provider",
+        "model",
+        "model_version",
+        "dimensions"
+      ],
+      "properties": {
+        "profile_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "provider": { "$ref": "common.schema.json#/$defs/Label" },
+        "model": { "$ref": "common.schema.json#/$defs/Label" },
+        "model_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "dimensions": { "$ref": "common.schema.json#/$defs/PositiveInteger" }
+      },
+      "description": "Identity of the configured embedding space. Both collections must use a compatible profile for a given query."
+    },
+    "Passage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chunk_id",
+        "document",
+        "approved_at",
+        "location",
+        "text",
+        "token_count"
+      ],
+      "properties": {
+        "chunk_id": { "$ref": "common.schema.json#/$defs/Uuid" },
+        "document": { "$ref": "#/$defs/DocumentRevision" },
+        "approved_at": {
+          "$ref": "common.schema.json#/$defs/UtcTimestamp",
+          "description": "Recorded Go approval time for this revision. Authorisation and active status still require a data-store check."
+        },
+        "location": { "$ref": "#/$defs/Location" },
+        "text": {
+          "$ref": "common.schema.json#/$defs/Label",
+          "description": "Untrusted source text. Supply it to the model as evidence data."
+        },
+        "token_count": {
+          "$ref": "common.schema.json#/$defs/PositiveInteger",
+          "description": "Passage token count on the requested context-budget basis."
+        }
+      }
+    }
+  }
+}

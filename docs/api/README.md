@@ -4,8 +4,8 @@ The [OpenAPI document](../../api/openapi.yaml) defines the public HTTP
 contract for GridMind-Sabinus. Go owns authorisation, installation
 configuration, simulation state, dispatch validation, approvals and
 knowledge workflow state. Private Python services supply bounded compute
-through separate contracts. This milestone defines wire behaviour for the
-simulation MVP.
+through versioned internal schemas. This milestone defines wire behaviour
+for the simulation MVP. [Private compute guide](../../contracts/python-compute/v1/README.md)
 
 ## How the document is organised
 

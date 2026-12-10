@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/rag-retrieve.response.schema.json",
+  "title": "RAG approved evidence retrieval response v1",
+  "$ref": "common.schema.json#/$defs/OperationResponse",
+  "unevaluatedProperties": false,
+  "properties": {
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retrieval_version", "embedding", "matches"],
+      "properties": {
+        "retrieval_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "embedding": {
+          "$ref": "knowledge.schema.json#/$defs/EmbeddingProfile"
+        },
+        "matches": {
+          "type": "array",
+          "description": "Current approved passages from the authorised collections, best match first. An empty array means no suitable evidence was found.",
+          "items": { "$ref": "knowledge.schema.json#/$defs/Passage" }
+        }
+      }
+    }
+  }
+}

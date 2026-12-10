@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/copilot-answer.response.schema.json",
+  "title": "Copilot advisory answer response v1",
+  "$ref": "common.schema.json#/$defs/OperationResponse",
+  "unevaluatedProperties": false,
+  "properties": {
+    "result": { "$ref": "#/$defs/Answer" }
+  },
+  "$defs": {
+    "Answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "answer",
+        "evidence_status",
+        "citations",
+        "limitations"
+      ],
+      "properties": {
+        "model": {
+          "$ref": "copilot-answer.request.schema.json#/$defs/AnswerModel"
+        },
+        "answer": {
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/Label" },
+            { "type": "null" }
+          ],
+          "description": "Advisory explanation. Null represents an intentional abstention."
+        },
+        "evidence_status": {
+          "enum": [
+            "SUPPORTED",
+            "PARTIALLY_SUPPORTED",
+            "CONFLICTING",
+            "INSUFFICIENT_EVIDENCE",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "citations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/Citation" }
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/Label" },
+          "description": "Relevant missing, limited or conflicting evidence."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "evidence_status": {
+                "enum": ["SUPPORTED", "PARTIALLY_SUPPORTED"]
+              }
+            }
+          },
+          "then": { "properties": { "answer": { "type": "string" } } }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_status": { "const": "INSUFFICIENT_EVIDENCE" }
+            }
+          },
+          "then": { "properties": { "answer": { "type": "null" } } }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_status": {
+                "enum": [
+                  "PARTIALLY_SUPPORTED",
+                  "CONFLICTING",
+                  "INSUFFICIENT_EVIDENCE"
+                ]
+              }
+            }
+          },
+          "then": { "properties": { "limitations": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "answer": { "type": "string" } } },
+          "then": { "properties": { "citations": { "minItems": 1 } } }
+        }
+      ]
+    },
+    "Citation": {
+      "description": "Reference to evidence supplied in the request. Go resolves citation metadata from that evidence.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "chunk_id"],
+          "properties": {
+            "kind": { "const": "DOCUMENT" },
+            "chunk_id": { "$ref": "common.schema.json#/$defs/Uuid" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "fact_id"],
+          "properties": {
+            "kind": { "const": "OPERATIONAL" },
+            "fact_id": { "$ref": "common.schema.json#/$defs/Uuid" }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/forecast-predict.request.schema.json",
+  "title": "Forecast prediction request v1",
+  "description": "One target and an immutable model selection. Go assembles the inputs from the pinned run and configuration.",
+  "$ref": "common.schema.json#/$defs/RequestMetadata",
+  "unevaluatedProperties": false,
+  "required": [
+    "input",
+    "target_code",
+    "model",
+    "horizon",
+    "site_timezone",
+    "history"
+  ],
+  "properties": {
+    "input": { "$ref": "common.schema.json#/$defs/SimulationInput" },
+    "target_code": { "$ref": "common.schema.json#/$defs/ForecastTarget" },
+    "model": { "$ref": "#/$defs/Model" },
+    "horizon": { "$ref": "common.schema.json#/$defs/Horizon" },
+    "site_timezone": {
+      "$ref": "common.schema.json#/$defs/Label",
+      "description": "Installation IANA time zone for calendar and solar features."
+    },
+    "history": {
+      "type": "array",
+      "description": "Time-ordered history for the requested target. Its required length depends on the model.",
+      "items": { "$ref": "#/$defs/Observation" }
+    },
+    "weather_inputs": {
+      "type": "array",
+      "description": "Optional exogenous weather inputs available at forecast issuance. Values correspond to horizon interval starts.",
+      "items": { "$ref": "#/$defs/WeatherInput" }
+    },
+    "pv_inputs": { "$ref": "#/$defs/PvInputs" }
+  },
+  "if": { "properties": { "target_code": { "const": "PV_AVAILABLE_KW" } } },
+  "then": { "required": ["pv_inputs"] },
+  "else": { "not": { "required": ["pv_inputs"] } },
+  "$defs": {
+    "Model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_name",
+        "model_version",
+        "feature_version",
+        "data_version"
+      ],
+      "properties": {
+        "model_name": { "$ref": "common.schema.json#/$defs/Label" },
+        "model_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "feature_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "data_version": {
+          "$ref": "common.schema.json#/$defs/Label",
+          "description": "Version of the inference input dataset. The model version identifies the fitted artifact where applicable."
+        }
+      }
+    },
+    "Observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observed_time", "value_kw"],
+      "properties": {
+        "observed_time": { "$ref": "common.schema.json#/$defs/UtcTimestamp" },
+        "value_kw": {
+          "$ref": "common.schema.json#/$defs/AcPowerKw",
+          "description": "Historical AC facility demand or available AC PV power for target_code. Available PV is the pre-curtailment quantity."
+        },
+        "weather": { "$ref": "#/$defs/Weather" }
+      }
+    },
+    "WeatherInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["forecast_time", "weather"],
+      "properties": {
+        "forecast_time": { "$ref": "common.schema.json#/$defs/UtcTimestamp" },
+        "weather": { "$ref": "#/$defs/Weather" }
+      }
+    },
+    "Weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "irradiance_w_m2": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "air_temperature_celsius": { "type": "number" },
+        "cloud_fraction": { "$ref": "common.schema.json#/$defs/Fraction" }
+      }
+    },
+    "PvInputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inverter_limit_ac_kw"],
+      "dependentRequired": {
+        "latitude_deg": ["longitude_deg"],
+        "longitude_deg": ["latitude_deg"]
+      },
+      "properties": {
+        "inverter_limit_ac_kw": {
+          "$ref": "common.schema.json#/$defs/AcPowerKw",
+          "description": "Effective aggregate AC limit from the configured PV inverters."
+        },
+        "array_capacity_dc_kw": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber",
+          "description": "DC array nameplate capacity in kW when supplied by the installation."
+        },
+        "system_loss_fraction": {
+          "$ref": "common.schema.json#/$defs/Fraction"
+        },
+        "latitude_deg": { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude_deg": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    }
+  }
+}

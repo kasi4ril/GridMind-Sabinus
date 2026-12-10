@@ -18,8 +18,10 @@ Before making changes, read:
 4. `T01_codex_handoff.md` — initial foundation requirements.
 5. `docs/status/implementation-status.md` — implementation evidence and status.
 
-Use the [public API guide](../api/README.md) to trace an operation from
-its OpenAPI route and permission to its payload schema and validation tests.
+Trace an operation from its public OpenAPI route and permission to its
+payload schema and validation tests. The private compute guide follows
+the Go-to-Python handoff for forecasts, solver candidates and knowledge
+work. [Public API guide](../api/README.md) · [Private compute guide](../../contracts/python-compute/v1/README.md)
 
 Follow the task sequence in `projectplan.md`. Do not skip tasks or introduce
 unapproved scope changes.

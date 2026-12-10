@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gridmind.local/schemas/python-compute/v1/optimization-solve.response.schema.json",
+  "title": "MILP/MPC solve response v1",
+  "description": "Numerical outcome bound to the immutable request. Go independently validates candidate schedules and owns the simulation lifecycle.",
+  "$ref": "common.schema.json#/$defs/ResponseMetadata",
+  "unevaluatedProperties": false,
+  "required": ["input", "solver", "status", "runtime_seconds", "diagnostics"],
+  "properties": {
+    "input": { "$ref": "common.schema.json#/$defs/SimulationInput" },
+    "solver": { "$ref": "#/$defs/SolverIdentity" },
+    "status": {
+      "enum": [
+        "OPTIMAL",
+        "FEASIBLE_LIMIT",
+        "INFEASIBLE",
+        "UNBOUNDED",
+        "TIME_LIMIT_NO_SOLUTION",
+        "ERROR"
+      ]
+    },
+    "runtime_seconds": {
+      "$ref": "common.schema.json#/$defs/NonnegativeNumber",
+      "description": "Elapsed solve time in seconds."
+    },
+    "achieved_relative_gap": {
+      "$ref": "common.schema.json#/$defs/NonnegativeNumber",
+      "description": "Solver-reported relative gap in fractional units when available. A value above 1 represents a gap above 100 percent."
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Diagnostic" }
+    },
+    "candidate": { "$ref": "#/$defs/Candidate" },
+    "error": { "$ref": "common.schema.json#/$defs/Failure" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "enum": ["OPTIMAL", "FEASIBLE_LIMIT"] } }
+      },
+      "then": { "required": ["candidate"] },
+      "else": {
+        "not": {
+          "anyOf": [
+            { "required": ["candidate"] },
+            { "required": ["achieved_relative_gap"] }
+          ]
+        },
+        "properties": { "diagnostics": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "ERROR" } } },
+      "then": { "required": ["error"] },
+      "else": { "not": { "required": ["error"] } }
+    }
+  ],
+  "$defs": {
+    "SolverIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solver_name", "solver_version", "formulation_version"],
+      "properties": {
+        "solver_name": { "$ref": "common.schema.json#/$defs/Label" },
+        "solver_version": { "$ref": "common.schema.json#/$defs/Label" },
+        "formulation_version": { "$ref": "common.schema.json#/$defs/Label" }
+      }
+    },
+    "Diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "$ref": "common.schema.json#/$defs/Code" },
+        "message": {
+          "$ref": "common.schema.json#/$defs/Label",
+          "description": "Sanitised numerical finding. Use the named constraint group where identifiable."
+        },
+        "step_index": { "$ref": "common.schema.json#/$defs/Index" },
+        "asset_id": { "$ref": "common.schema.json#/$defs/Uuid" },
+        "load_group_id": { "$ref": "common.schema.json#/$defs/Uuid" },
+        "critical_unserved_energy_kwh": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber",
+          "description": "Diagnostic energy deficit in kWh, when computable. Go determines the emergency state."
+        }
+      }
+    },
+    "Candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "objective"],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/DispatchStep" },
+          "description": "Exactly one candidate record for each requested interval, in step order."
+        },
+        "objective": { "$ref": "#/$defs/Objective" }
+      }
+    },
+    "DispatchStep": {
+      "$ref": "optimization-solve.request.schema.json#/$defs/StepBinding",
+      "unevaluatedProperties": false,
+      "required": ["pv", "grid", "generators", "batteries", "load_groups"],
+      "properties": {
+        "pv": { "type": "array", "items": { "$ref": "#/$defs/PvDispatch" } },
+        "grid": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/GridDispatch" }
+        },
+        "generators": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/GeneratorDispatch" }
+        },
+        "batteries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/BatteryDispatch" }
+        },
+        "load_groups": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LoadDispatch" }
+        }
+      }
+    },
+    "PvDispatch": {
+      "$ref": "optimization-solve.request.schema.json#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": ["used_kw", "curtailed_kw"],
+      "properties": {
+        "used_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "curtailed_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" }
+      }
+    },
+    "GridDispatch": {
+      "$ref": "optimization-solve.request.schema.json#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": ["import_kw"],
+      "properties": {
+        "import_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" }
+      }
+    },
+    "GeneratorDispatch": {
+      "$ref": "optimization-solve.request.schema.json#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": ["committed", "output_kw"],
+      "properties": {
+        "committed": { "type": "boolean" },
+        "output_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "fuel_used_l": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber",
+          "description": "Litres of fuel consumed during the interval when fuel is modelled."
+        }
+      },
+      "if": { "properties": { "committed": { "const": false } } },
+      "then": {
+        "properties": {
+          "output_kw": { "const": 0 },
+          "fuel_used_l": { "const": 0 }
+        }
+      }
+    },
+    "BatteryDispatch": {
+      "$ref": "optimization-solve.request.schema.json#/$defs/AssetRef",
+      "unevaluatedProperties": false,
+      "required": [
+        "charge_kw",
+        "discharge_kw",
+        "energy_start_kwh",
+        "energy_end_kwh",
+        "soc_start_pct",
+        "soc_end_pct"
+      ],
+      "not": {
+        "properties": {
+          "charge_kw": { "exclusiveMinimum": 0 },
+          "discharge_kw": { "exclusiveMinimum": 0 }
+        }
+      },
+      "properties": {
+        "charge_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "discharge_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "energy_start_kwh": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "energy_end_kwh": {
+          "$ref": "common.schema.json#/$defs/NonnegativeNumber"
+        },
+        "soc_start_pct": { "$ref": "common.schema.json#/$defs/Percentage" },
+        "soc_end_pct": { "$ref": "common.schema.json#/$defs/Percentage" }
+      }
+    },
+    "LoadDispatch": {
+      "$ref": "optimization-solve.request.schema.json#/$defs/LoadGroupRef",
+      "unevaluatedProperties": false,
+      "required": ["served_kw", "shed_kw"],
+      "properties": {
+        "served_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" },
+        "shed_kw": { "$ref": "common.schema.json#/$defs/AcPowerKw" }
+      }
+    },
+    "Objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit_code", "terms"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "description": "Value of the objective reported by the pinned formulation."
+        },
+        "unit_code": { "$ref": "#/$defs/ObjectiveUnit" },
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "value", "unit_code"],
+            "properties": {
+              "code": { "$ref": "common.schema.json#/$defs/Code" },
+              "value": { "type": "number" },
+              "unit_code": { "$ref": "#/$defs/ObjectiveUnit" }
+            }
+          }
+        }
+      }
+    },
+    "ObjectiveUnit": {
+      "anyOf": [
+        { "enum": ["kW", "kWh", "L", "count", "dimensionless"] },
+        { "$ref": "common.schema.json#/$defs/CurrencyCode" }
+      ]
+    }
+  }
+}
