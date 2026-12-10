@@ -1,0 +1,232 @@
+# GridMind-Sabinus — Implementation Status
+
+**Project:** GridMind-Sabinus
+**Category:** Intelligent Energy Management Systems
+**Primary application:** Hybrid Microgrid Monitoring and Optimisation
+**Document:** Implementation Status Register  
+**Version:** 1.0  
+**Current milestone:** T01 — Repository, Toolchain and CI Foundation  
+**Status:** BLOCKED
+
+---
+
+## 1. Purpose
+
+This document records the progress of GridMind-Sabinus development.
+
+Every task must have an identifiable status and supporting evidence.
+
+A task must not be marked COMPLETE simply because its files have been created.
+
+Completion requires the relevant acceptance criteria and verification tests to pass.
+
+## 2. Status Definitions
+
+| Status | Meaning |
+|---|---|
+| NOT_STARTED | Work has not commenced |
+| READY | Prerequisites have passed and work may begin |
+| IN_PROGRESS | Work is underway |
+| BLOCKED | A dependency or unresolved issue prevents progress |
+| IN_REVIEW | Implementation exists and awaits review |
+| COMPLETE | Acceptance criteria have passed and evidence is recorded |
+| DEFERRED | Work is scheduled outside the current implementation scope |
+
+## Task register
+
+The order follows [projectplan.md §24.11](../../projectplan.md#2411-final-implementation-order-authoritative).
+
+| Task | Scope | Status |
+|---|---|---|
+| T00-A | Installation-relative configuration model | COMPLETE |
+| T00-B | Synthetic Abuja reference profile | COMPLETE |
+| T01 | Repository, toolchain, local infrastructure, and CI | BLOCKED |
+| T02 | Public and private contracts and code generation | BLOCKED |
+| T03 | Database provider, migrations, extensions, and typed queries | NOT_STARTED |
+| T04 | Domain types, units, and configuration validation | NOT_STARTED |
+| T05 | Go application and site configuration service | NOT_STARTED |
+| T06 | Reproducible synthetic input generation | NOT_STARTED |
+| T07 | Digital twin and state persistence | NOT_STARTED |
+| T08 | Rule-based controller and benchmarking | NOT_STARTED |
+| T09 | Forecasting and model evaluation | NOT_STARTED |
+| T10 | Optimisation formulation | NOT_STARTED |
+| T11 | Private SciPy solver | NOT_STARTED |
+| T12 | Orchestration, identity, and repositories | NOT_STARTED |
+| T13 | Independent safety supervision and fallback | NOT_STARTED |
+| T14 | Approvals and durable event streaming | NOT_STARTED |
+| T15 | Knowledge ingestion and governance | NOT_STARTED |
+| T16 | Retrieval, ranking, and evaluation | NOT_STARTED |
+| T17 | Read-only Operations Copilot | NOT_STARTED |
+| T18 | Frontend design system and shared layout | NOT_STARTED |
+| T19 | Installation configuration UI | NOT_STARTED |
+| T20 | Landing page and Operations Dashboard | NOT_STARTED |
+| T21 | Knowledge Centre | NOT_STARTED |
+| T22 | End-to-end workflows and accessibility | NOT_STARTED |
+| T23 | Security, resilience, performance, and backup verification | NOT_STARTED |
+| T24 | Release candidate, deployment verification, and handover | NOT_STARTED |
+
+## 3. T01.1 — Repository Governance
+
+Status: COMPLETE
+
+| Item | Status | Evidence |
+|---|---|---|
+| Project root and documentation folders | COMPLETE | Repository structure and all 11 documentation directories verified |
+| AGENTS.md | COMPLETE | Repository governance, source of truth, task sequence and handover requirements reviewed |
+| CONTRIBUTING.md | COMPLETE | Development workflow, testing, documentation, commits and security requirements reviewed |
+| .editorconfig | COMPLETE | Editor configuration inspected |
+| .gitignore | COMPLETE | `.env` ignore rule verified |
+| .env.example | COMPLETE | Tracked template; sensitive values use replacement placeholders |
+| Local .env | COMPLETE | Confirmed ignored by Git; private values are not committed |
+| README.md | COMPLETE | Repository tree corrected; planned capabilities distinguished from implemented functionality |
+| First-afternoon handover guide | COMPLETE | `docs/handover/first-afternoon-guide.md` created |
+| Implementation status register | COMPLETE | Evidence and completion status recorded |
+
+## 4. T01.2 — Go Backend Foundation
+
+Status: COMPLETE
+
+| Deliverable | Status | Evidence |
+|---|---|---|
+| Go module and dependencies | COMPLETE | `go.mod`, `go.sum`; Chi v5.5.0 |
+| Application entry point | COMPLETE | `cmd/api/main.go` |
+| HTTP router and middleware | COMPLETE | Chi router, request IDs, request logging and panic recovery |
+| Configuration loader | COMPLETE | Environment configuration and validation tests |
+| Structured logging | COMPLETE | Standard library `log/slog` JSON logger |
+| Health endpoint | COMPLETE | `/healthz` returns HTTP 200; automated test passes |
+| Readiness endpoint | COMPLETE | `/readyz` returns HTTP 200; application-level placeholder |
+| Graceful shutdown | COMPLETE | SIGINT/SIGTERM handling and bounded shutdown |
+| Package foundations | COMPLETE | 18 internal package directories |
+| Lint configuration | COMPLETE | `.golangci.yml`; golangci-lint v2.15.0 |
+| Toolchain documentation | COMPLETE | `docs/architecture/toolchain.md` |
+| Automated tests | COMPLETE | `go test -count=1 ./...` passed |
+| Static analysis | COMPLETE | `go vet ./...` and golangci-lint passed |
+| Build | COMPLETE | `go build ./...` passed |
+| Runtime verification | COMPLETE | Both HTTP endpoints returned HTTP 200 with request IDs |
+| Whitespace validation | COMPLETE | `git diff --check` passed |
+
+T01.2 scope notes:
+
+- Application logging uses the standard library `log/slog`; the separate logging package currently contains documentation only.
+- Readiness is an application-level placeholder. PostgreSQL and Python dependency checks belong to later integration work.
+- Graceful shutdown is implemented; a dedicated lifecycle test is not a T01.2 completion blocker.
+- The validation package and API response envelope are additional foundation code beyond the original minimal skeleton.
+
+## 5. T01.3 — Python Computational Service Foundation
+
+Status: COMPLETE
+
+Verified on 2026-12-10 with CPython 3.14.4.
+
+- The scaffold includes Pydantic environment settings, structured JSON logging,
+  and process-level `/healthz` and `/readyz` endpoints.
+- The Python runtime and direct and resolved dependencies are pinned in
+  `.python-version`, `pyproject.toml`, and `constraints.txt`.
+- Built a wheel with `pip wheel` in a fresh virtual environment, installed it
+  from the resulting wheel directory with `--no-index`, and ran `pip check`.
+- `ruff format --check app tests`, `ruff check app tests`, and
+  `mypy app tests` passed for 13 source files. `pytest -q` passed all four
+  settings and HTTP endpoint tests with local socket access.
+- Service authentication and versioned compute contracts belong to later gates.
+
+## 6. T01.4 — Frontend Foundation
+
+Status: COMPLETE
+
+Verified on 2026-12-10 with Node.js 22.22.1, npm 9.2.0, and Tailwind v4.3.5.
+
+- The existing HTML/CSS and JavaScript shells now have locked formatting,
+  linting, CSS build, watch, and asset test commands.
+- `npm run format:check` and `npm run lint` passed. All four Node asset
+  assertions passed, covering the three pages and the generated stylesheet.
+- Two consecutive `npm run css:build` runs produced identical bytes
+  (SHA-256 `2f67866b6e0b7870e9b8ee80a21493e086efc41dcfb5f8190f45c74713d68aa4`).
+- UI routing, browser workflows, and operational charts are later work.
+
+## 7. T01.5 — Database Foundation
+
+Status: COMPLETE
+
+The pinned Compose service and PostgreSQL initialisation SQL were already in
+the working tree. The T01 database query reports the server version and checks
+for both extensions in the same database. The local application role receives
+schema usage only on newly initialised volumes. T03 owns Goose migrations,
+typed queries, and managed-provider compatibility.
+
+- `make validate-configs` verified all six canonical import SHA-256 values,
+  the canonical Abuja JSON hash, both schema inputs, and profile references,
+  sampling, power and energy reconciliation, and synthetic boundaries.
+- Five validator tests passed. They cover the canonical inputs, an accidental
+  site default, a missing solar reference, a truncated time series, and
+  inconsistent generator kW and kVA.
+- Docker Compose configuration parsed successfully, and the public image
+  digest resolved to a Linux amd64 manifest.
+- On 2026-12-10 the maintainer started the Compose service and Docker reported
+  the container healthy. The repository's extension SQL then passed in a
+  read-only connection to the same local database as `gridmind_go_app`.
+  PostgreSQL 17.12 reported `timescaledb` 2.32.2 and `vector` 0.8.7 in
+  `gridmind`. The commands and results are in the
+  [database verification record](../database/local-extension-compatibility.md).
+
+## 8. T01.6 — Development Tooling
+
+Status: COMPLETE
+
+On 2026-12-10, `make bootstrap check-offline` passed in a temporary checkout
+containing the T01 candidate changes on base commit `e98fbbc`. The bootstrap
+installed the constrained Python environment and npm lockfile and preserved
+the generated `.env` on rerun. `make check-offline` passed Go, Python and
+frontend formatting, lint, tests and builds. The release CSS build matched
+byte-for-byte on a repeat run. The local database check remains tracked in T01.5.
+
+Verification used Go 1.26.8, CPython 3.14.4, and Node.js 22.22.1.
+A final `go test -json -count=1 ./cmd/... ./internal/...` recorded 27 passing
+tests and subtests. GolangCI-Lint reported zero issues. The offline checks
+also passed four private service tests, five validator tests and four frontend
+asset tests, and produced the Go binary, Python wheel and minified stylesheet.
+
+The reset guard rejected a call without confirmation, and the local socket
+guard rejected a remote-style endpoint. The deferred Make targets return
+nonzero and state the task that implements them.
+
+## 9. T01.7 — Continuous Integration
+
+Status: BLOCKED on hosted CI
+
+The [T01 workflow](../../.github/workflows/t01.yml) defines clean bootstrap,
+quality checks, deterministic CSS generation, PostgreSQL extension checks,
+and repository hygiene and history scanning. It uses commit-pinned GitHub
+Actions and a checksum-pinned secret scanner.
+
+- `actionlint` v1.7.12 accepted the workflow. Gitleaks v8.30.1 found zero
+  leaks in a snapshot of the working tree candidate.
+- On 2026-12-10, the maintainer confirmed that the historical
+  `PYTHON_COMPUTE_SERVICE_TOKEN` in `.env.example` at `e6e4fbb` was never
+  used. `.gitleaksignore` records the exact finding fingerprint, scoped to
+  that commit, file, rule, and line. The redacted history scan then passed.
+- Hosted CI evidence is pending integration and a GitHub Actions run. The
+  workflow exercises `make db-check` on a fresh runner.
+
+## T24 release handover reminder
+
+At release handover, remind the maintainer to replace the development
+`PYTHON_COMPUTE_SERVICE_TOKEN` with a fresh value supplied through deployment
+secrets.
+
+## 10. Completion Record
+
+Every completed task must record:
+
+- Task identifier.
+- Completion date.
+- Files created or modified.
+- Tests executed.
+- Test results.
+- Known limitations.
+- Reviewer approval.
+
+## 11. Engineering Rule
+
+No milestone may be marked COMPLETE without verifiable evidence.
+
+The implementation status must reflect the actual state of the repository, not intended progress.

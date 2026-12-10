@@ -1,0 +1,7 @@
+@import "tailwindcss" source(none);
+@import "./tokens.css";
+@import "./components.css";
+
+/* Utility discovery is scoped to assets shipped with the frontend. */
+@source "../*.html";
+@source "../js";

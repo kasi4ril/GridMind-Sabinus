@@ -1,0 +1,746 @@
+schema_version: '1.0'
+profile_kind: SITE_INSTALLATION_CONFIGURATION
+profile_id: null
+site_configuration_version_id: null
+status: APPROVED
+approval_status: APPROVED
+site:
+  site_code: ABJ-COMM-SIM-001
+  display_name: Abuja Synthetic Commercial Microgrid
+  country_code: NG
+  address_or_area: Abuja, Federal Capital Territory — generic synthetic city-centre reference; not a physical premises
+  timezone: Africa/Lagos
+  latitude_deg: 9.0579
+  longitude_deg: 7.4951
+  environment: SIMULATION_ONLY
+  connection_voltage_level: LOW_VOLTAGE
+  notes: Owner-authorised synthetic demonstration installation. Coordinates are an approximate generic Abuja reference
+    only. No physical equipment, premises, AEDC feeder, utility meter or site survey is represented.
+utility_connection:
+  distribution_company: AEDC_REFERENCE_ONLY
+  feeder_reference: null
+  customer_category: COMMERCIAL_SYNTHETIC_SIMULATION
+  tariff_band: null
+  phase_configuration: THREE_PHASE_FOUR_WIRE
+  nominal_voltage_line_to_line_v: 400.0
+  nominal_voltage_line_to_neutral_v: 230.0
+  nominal_frequency_hz: 50.0
+  import_capacity_kw: 150.0
+  export_permitted: false
+  export_limit_kw: 0.0
+  meter_or_pcc_reference: SIM-PCC-ABJ-001
+  outage_profile_id: ABJ-GRID-BASELINE-SYNTH-V1
+  evidence_refs:
+  - 'SYNTHETIC_ASSUMPTION: Nigerian LV reference values are used for simulation context only; actual connection
+    must be confirmed from utility documentation and site survey.'
+assets:
+- asset_code: PV-ARRAY-01
+  asset_type: PV_ARRAY
+  manufacturer: null
+  model: ABJ-SYNTH-PV-100KWP
+  quantity: 1
+  ratings:
+    dc_capacity_kwp: 100.0
+    module_temperature_coefficient_pct_per_c: -0.35
+  capabilities:
+    grid_forming: false
+    island_operation: false
+    black_start: false
+  parameters:
+    array_azimuth_deg: 180.0
+    array_tilt_deg: 10.0
+    orientation_basis: SYNTHETIC_SOUTH_FACING_REFERENCE
+    pv_profile_output_basis: NET_AC_AT_PV_INVERTER_OUTPUT
+  provenance:
+    ratings: SYNTHETIC_ASSUMPTION
+    parameters: SYNTHETIC_ASSUMPTION
+  specification_status: DESIGN_ASSUMPTION
+- asset_code: PV-INVERTER-01
+  asset_type: PV_INVERTER
+  manufacturer: null
+  model: ABJ-SYNTH-PV-INV-90KW
+  quantity: 1
+  ratings:
+    rated_real_power_kw: 90.0
+    rated_apparent_power_kva: 90.0
+    nominal_power_factor: 1.0
+  capabilities:
+    grid_forming: false
+    island_operation: false
+    black_start: false
+    anti_islanding_protection: true
+  parameters:
+    inverter_efficiency_embedded_in_pv_profile: true
+    clipping_model_enabled: true
+    max_ac_output_kw: 90.0
+  provenance:
+    ratings: SYNTHETIC_ASSUMPTION
+  specification_status: DESIGN_ASSUMPTION
+- asset_code: BATTERY-BANK-01
+  asset_type: BATTERY
+  manufacturer: null
+  model: ABJ-SYNTH-LFP-200KWH
+  quantity: 1
+  ratings:
+    nominal_energy_kwh: 200.0
+    usable_energy_kwh: null
+    max_charge_power_kw: 100.0
+    max_discharge_power_kw: 100.0
+  capabilities:
+    grid_forming: false
+    island_operation: false
+    black_start: false
+  parameters:
+    chemistry: LFP
+    energy_state_basis: NOMINAL_ENERGY_KWH
+    charge_efficiency: 0.975
+    discharge_efficiency: 0.975
+    derived_round_trip_efficiency: 0.950625
+    equivalent_max_c_rate: 0.5
+    thermal_model: NOT_MODELLED_IN_MVP
+  provenance:
+    ratings: SYNTHETIC_ASSUMPTION
+    parameters: SYNTHETIC_ASSUMPTION; round-trip efficiency is derived from one-way efficiencies
+  specification_status: DESIGN_ASSUMPTION
+- asset_code: BATTERY-PCS-01
+  asset_type: BATTERY_PCS
+  manufacturer: null
+  model: ABJ-SYNTH-BESS-PCS-100KW
+  quantity: 1
+  ratings:
+    rated_real_power_kw: 100.0
+    rated_apparent_power_kva: 100.0
+    power_factor: 1.0
+    max_charge_power_kw: 100.0
+    max_discharge_power_kw: 100.0
+  capabilities:
+    grid_forming: true
+    island_operation: true
+    black_start: false
+    parallel_operation: true
+  parameters:
+    synthetic_islanding_capability_assumed: true
+    physical_grid_forming_evidence_required: true
+    pv_contribution_during_island_mode: CURTAILED_IN_MVP
+    transfer_transient_modelled: false
+  provenance:
+    ratings: SYNTHETIC_ASSUMPTION
+    capabilities: SYNTHETIC_ASSUMPTION; assumed solely to permit a controlled islanding simulation
+  specification_status: DESIGN_ASSUMPTION
+- asset_code: DIESEL-GEN-01
+  asset_type: DIESEL_GENERATOR
+  manufacturer: null
+  model: ABJ-SYNTH-DG-150KVA-PRIME
+  quantity: 1
+  ratings:
+    rated_apparent_power_kva: 150.0
+    power_factor: 0.8
+    rated_real_power_kw: 120.0
+    minimum_loading_fraction: 0.3
+  capabilities:
+    grid_forming: null
+    island_operation: true
+    black_start: null
+    parallel_operation: true
+  parameters:
+    rating_basis: SYNTHETIC_PRIME_RATING
+    fuel_type: DIESEL
+    fuel_tank_capacity_l: 500.0
+    initial_fuel_level_fraction: 0.65
+    low_fuel_alert_fraction: 0.2
+    maximum_starts_per_day: 4
+    startup_fuel_litres: 1.5
+    startup_delay_minutes: 5
+    minimum_up_time_minutes: 60
+    minimum_down_time_minutes: 30
+    fuel_curve_basis: SYNTHETIC_LINEAR_INTERPOLATION_BETWEEN_LOAD_POINTS
+    fuel_curve_l_per_hour:
+    - load_fraction: 0.3
+      output_kw: 36.0
+      fuel_l_per_hour: 13.5
+    - load_fraction: 0.5
+      output_kw: 60.0
+      fuel_l_per_hour: 20.0
+    - load_fraction: 0.75
+      output_kw: 90.0
+      fuel_l_per_hour: 29.0
+    - load_fraction: 1.0
+      output_kw: 120.0
+      fuel_l_per_hour: 39.0
+    fuel_curve_extrapolation: PROHIBITED_OUTSIDE_30_TO_100_PERCENT_LOAD
+    synchronisation_transients_modelled: false
+  provenance:
+    ratings: SYNTHETIC_ASSUMPTION
+    parameters: SYNTHETIC_ASSUMPTION; 120 kW derived from 150 kVA × 0.8 PF
+  specification_status: DESIGN_ASSUMPTION
+- asset_code: GRID-CONNECTION-01
+  asset_type: GRID_CONNECTION
+  manufacturer: null
+  model: ABJ-SYNTH-PCC-400V
+  quantity: 1
+  ratings:
+    import_capacity_kw: 150.0
+    voltage_line_to_line_v: 400.0
+    voltage_line_to_neutral_v: 230.0
+    frequency_hz: 50.0
+  capabilities:
+    export_permitted: false
+    islanding_protection: true
+  parameters:
+    contract_capacity_is_synthetic: true
+    utility_service_confirmed: false
+  provenance:
+    ratings: SYNTHETIC_ASSUMPTION
+  specification_status: DESIGN_ASSUMPTION
+- asset_code: MICROGRID-TRANSFER-CTRL-01
+  asset_type: OTHER
+  manufacturer: null
+  model: ABJ-SYNTH-TRANSFER-CONTROLLER
+  quantity: 1
+  ratings:
+    simulated_transfer_capacity_kw: 200.0
+  capabilities:
+    islanding_transfer: true
+    generator_bess_coordinated_parallel_simulation: true
+  parameters:
+    function: SIMULATION_ONLY_SOURCE_TRANSFER_AND_COORDINATION
+    transfer_time_seconds: null
+    real_protection_logic_modelled: false
+  provenance:
+    ratings: SYNTHETIC_ASSUMPTION
+    capabilities: SYNTHETIC_ASSUMPTION
+  specification_status: DESIGN_ASSUMPTION
+load_groups:
+- load_code: LOAD-P1-IT
+  display_name: Servers, network and control systems
+  priority: P1
+  critical: true
+  peak_demand_kw: 24.0
+  average_demand_kw: 13.66
+  shed_allowed: false
+  deferrable: false
+  profile_id: ABJ-LOAD-P1-IT-WEEKDAY-V1
+  provenance:
+    peak_demand_kw: SYNTHETIC_ASSUMPTION
+    average_demand_kw: DERIVED_FROM_SYNTHETIC_PROFILE
+- load_code: LOAD-P1-SECURITY
+  display_name: Security, emergency lighting and access systems
+  priority: P1
+  critical: true
+  peak_demand_kw: 12.0
+  average_demand_kw: 6.83
+  shed_allowed: false
+  deferrable: false
+  profile_id: ABJ-LOAD-P1-SECURITY-WEEKDAY-V1
+  provenance:
+    peak_demand_kw: SYNTHETIC_ASSUMPTION
+    average_demand_kw: DERIVED_FROM_SYNTHETIC_PROFILE
+- load_code: LOAD-P2-ESSENTIAL-PUMPS
+  display_name: Essential water and facility pumps
+  priority: P2
+  critical: true
+  peak_demand_kw: 18.0
+  average_demand_kw: 10.24
+  shed_allowed: false
+  deferrable: false
+  profile_id: ABJ-LOAD-P2-ESSENTIAL-PUMPS-WEEKDAY-V1
+  provenance:
+    peak_demand_kw: SYNTHETIC_ASSUMPTION
+    average_demand_kw: DERIVED_FROM_SYNTHETIC_PROFILE
+- load_code: LOAD-P3-HVAC
+  display_name: General HVAC and cooling
+  priority: P3
+  critical: false
+  peak_demand_kw: 50.0
+  average_demand_kw: 28.46
+  shed_allowed: true
+  deferrable: true
+  profile_id: ABJ-LOAD-P3-HVAC-WEEKDAY-V1
+  provenance:
+    peak_demand_kw: SYNTHETIC_ASSUMPTION
+    average_demand_kw: DERIVED_FROM_SYNTHETIC_PROFILE
+- load_code: LOAD-P4-OFFICE
+  display_name: Office equipment and general plug loads
+  priority: P4
+  critical: false
+  peak_demand_kw: 20.0
+  average_demand_kw: 11.38
+  shed_allowed: true
+  deferrable: true
+  profile_id: ABJ-LOAD-P4-OFFICE-WEEKDAY-V1
+  provenance:
+    peak_demand_kw: SYNTHETIC_ASSUMPTION
+    average_demand_kw: DERIVED_FROM_SYNTHETIC_PROFILE
+- load_code: LOAD-P4-NONESSENTIAL-PUMPS
+  display_name: Non-essential pumps and discretionary loads
+  priority: P4
+  critical: false
+  peak_demand_kw: 11.0
+  average_demand_kw: 6.26
+  shed_allowed: true
+  deferrable: true
+  profile_id: ABJ-LOAD-P4-NONESSENTIAL-PUMPS-WEEKDAY-V1
+  provenance:
+    peak_demand_kw: SYNTHETIC_ASSUMPTION
+    average_demand_kw: DERIVED_FROM_SYNTHETIC_PROFILE
+tariff_schedules:
+- provider: AEDC_REFERENCE_ONLY
+  customer_category: COMMERCIAL_SYNTHETIC_SIMULATION
+  tariff_type: FLAT
+  currency_code: NGN
+  effective_from: '2026-12-04'
+  effective_to: null
+  rate_periods:
+  - period_code: ALL_DAY_SYNTHETIC_FLAT
+    start_local: 00:00
+    end_local: '24:00'
+    rate_per_kwh: 220.0
+    currency_code: NGN
+    unit_code: NGN/kWh
+    provenance_type: SYNTHETIC_ASSUMPTION
+fuel_price_schedules:
+- fuel_type: DIESEL
+  price: 1500.0
+  currency_code: NGN
+  unit_code: L
+  effective_from: '2026-12-04'
+  effective_to: null
+  source_ref: SYNTHETIC_ASSUMPTION; configurable diesel supply cost for simulation only.
+operating_policy:
+  battery_min_soc_pct: 20.0
+  battery_max_soc_pct: 95.0
+  battery_reserve_soc_pct: 20.0
+  initial_battery_soc_pct: 60.0
+  generator_min_loading_fraction: 0.3
+  generator_max_starts_per_day: 4
+  max_noncritical_shed_fraction: 1.0
+  noncritical_shed_approval_threshold_fraction: 0.15
+  generator_start_requires_approval: true
+  critical_load_policy: DO_NOT_SHED_WHEN_PHYSICALLY_FEASIBLE; IF INFEASIBLE, RECORD_CRITICAL_ENERGY_NOT_SERVED_AND_RAISE_EMERGENCY
+  pv_during_islanded_operation: CURTAIL_IN_MVP
+  islanding_parallel_operation: SYNTHETIC_ASSUMPTION_ONLY; no switching/synchronisation transient claims
+  provenance: SYNTHETIC_ASSUMPTION; simulation policy only, not manufacturer or site protection settings
+simulation_profile:
+  data_mode: SYNTHETIC
+  time_step_minutes: 15
+  forecast_horizon_minutes: 180
+  random_seed: 20261204
+  demand_profile_id: ABJ-LOAD-WEEKDAY-V1
+  weekend_demand_profile_id: ABJ-LOAD-WEEKEND-V1
+  solar_profile_id: ABJ-PV-DRY-CLEAR-V1
+  alternative_solar_profile_ids:
+  - ABJ-PV-HARMATTAN-HAZE-V1
+  - ABJ-PV-WET-CLOUDY-V1
+  weather_profile_id: null
+  scenario_parameters:
+    profile_data_file: data/synthetic_profiles/abuja_commercial_v1.json
+    profile_output_basis: PV_NET_AC_POWER_AT_PV_INVERTER_OUTPUT
+    daily_pv_energy_targets_kwh:
+      dry_clear: 480.0
+      harmattan_haze: 390.0
+      wet_cloudy: 320.0
+    demand_weekday_peak_kw: 135.0
+    demand_weekday_daily_energy_kwh: 1844.0
+    critical_peak_kw: 54.0
+    noncritical_peak_kw: 81.0
+    critical_share_at_coincident_peak: 0.4
+    noncritical_share_at_coincident_peak: 0.6
+    weekday_weekend_policy:
+      critical_multiplier: 0.95
+      noncritical_multiplier: 0.62
+    demand_noise_fraction_stddev: 0.03
+    pv_noise_fraction_stddev: 0.05
+    grid_outage_profile_id: ABJ-GRID-BASELINE-SYNTH-V1
+    stress_grid_outage_profile_id: ABJ-GRID-STRESSED-SYNTH-V1
+    islanding_simulation:
+      bess_grid_forming_assumed: true
+      pv_curtailed_while_islanded: true
+      transfer_transients_modelled: false
+    limitations:
+    - No sub-second transfer or UPS ride-through simulation
+    - No short-circuit/protection coordination or cable sizing
+    - No generator synchronisation transient model
+    - No site-specific tariff or delivered fuel-cost claim
+    - No manufacturer-verified asset operating limits
+    weather_data_basis: NO_SEPARATE_WEATHER_TIME_SERIES_IN_MVP; seasonal weather effects are represented by the
+      supplied direct net-AC PV archetypes. Do not infer irradiance or ambient temperature from these PV power curves.
+  synthetic_data_label_required: true
+provenance_registry:
+- field_path: site.address_or_area
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: null
+  sensitivity_max: null
+  note: Generic Abuja reference area; not a real site address.
+- field_path: site.timezone
+  provenance_type: REGULATORY_REFERENCE
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: null
+  sensitivity_max: null
+  note: Africa/Lagos is the IANA timezone used for Nigeria local civil time; site location remains an approximate
+    synthetic reference.
+- field_path: site.latitude_deg
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: null
+  sensitivity_max: null
+  note: Approximate city-centre coordinate for synthetic weather/profile context only.
+- field_path: site.longitude_deg
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: null
+  sensitivity_max: null
+  note: Approximate city-centre coordinate for synthetic weather/profile context only.
+- field_path: utility_connection.nominal_voltage_line_to_line_v
+  provenance_type: REGULATORY_REFERENCE
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 380
+  sensitivity_max: 415
+  note: Representative Nigerian LV nominal reference; not a verified PCC voltage.
+- field_path: utility_connection.nominal_voltage_line_to_neutral_v
+  provenance_type: REGULATORY_REFERENCE
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 220
+  sensitivity_max: 240
+  note: Representative Nigerian LV nominal reference; not a verified PCC voltage.
+- field_path: utility_connection.nominal_frequency_hz
+  provenance_type: REGULATORY_REFERENCE
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 49.5
+  sensitivity_max: 50.5
+  note: Representative 50 Hz system reference; not a measurement.
+- field_path: utility_connection.import_capacity_kw
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 100
+  sensitivity_max: 200
+  note: Assumed contractual simulation import limit; no transformer/cable rating is implied.
+- field_path: utility_connection.distribution_company
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: null
+  sensitivity_max: null
+  note: AEDC appears only as geographic/distribution-company context; no feeder or customer account is represented.
+- field_path: assets.PV-ARRAY-01.ratings.dc_capacity_kwp
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 50
+  sensitivity_max: 150
+  note: Owner-supplied 100 kWp design assumption.
+- field_path: assets.PV-ARRAY-01.parameters.array_tilt_deg
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 5
+  sensitivity_max: 20
+  note: South-facing 10-degree synthetic geometry; no site survey.
+- field_path: assets.PV-INVERTER-01.ratings.rated_real_power_kw
+  provenance_type: DERIVED
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 85
+  sensitivity_max: 100
+  note: Selected synthetic PV DC/AC ratio of 100/90 = 1.111.
+- field_path: assets.BATTERY-BANK-01.ratings.nominal_energy_kwh
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 100
+  sensitivity_max: 300
+  note: Owner-supplied 200 kWh capacity used as nominal simulation energy basis.
+- field_path: assets.BATTERY-BANK-01.parameters.charge_efficiency
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 0.94
+  sensitivity_max: 0.99
+  note: One-way charging efficiency used in state equation.
+- field_path: assets.BATTERY-BANK-01.parameters.discharge_efficiency
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 0.94
+  sensitivity_max: 0.99
+  note: One-way discharging efficiency used in state equation.
+- field_path: assets.BATTERY-PCS-01.ratings.rated_real_power_kw
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 50
+  sensitivity_max: 150
+  note: Owner-supplied 100 kW battery inverter design assumption.
+- field_path: assets.BATTERY-PCS-01.capabilities.grid_forming
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: null
+  sensitivity_max: null
+  note: Assumed only to exercise islanding scenarios; no real hardware claim.
+- field_path: assets.DIESEL-GEN-01.ratings.rated_apparent_power_kva
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 100
+  sensitivity_max: 250
+  note: Owner-supplied 150 kVA generator assumption.
+- field_path: assets.DIESEL-GEN-01.ratings.power_factor
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 0.8
+  sensitivity_max: 1.0
+  note: Assumed 0.8 PF for synthetic prime-rating conversion.
+- field_path: assets.DIESEL-GEN-01.ratings.rated_real_power_kw
+  provenance_type: DERIVED
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 100
+  sensitivity_max: 150
+  note: 150 kVA × 0.8 PF = 120 kW; conditional on assumed PF and rating basis.
+- field_path: assets.DIESEL-GEN-01.parameters.fuel_curve_l_per_hour
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: null
+  sensitivity_max: null
+  note: Illustrative monotonic fuel curve. Replace with selected manufacturer fuel curve.
+- field_path: assets.DIESEL-GEN-01.parameters.fuel_tank_capacity_l
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 200
+  sensitivity_max: 1000
+  note: Synthetic 500 L tank for fuel-level scenario only.
+- field_path: tariff_schedules.0.rate_periods.0.rate_per_kwh
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 150
+  sensitivity_max: 300
+  note: ₦220/kWh is a deliberately synthetic flat rate, not an AEDC tariff or current invoice rate.
+- field_path: fuel_price_schedules.0.price
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 1000
+  sensitivity_max: 2200
+  note: ₦1,500/L illustrative delivered diesel cost, not a quote or observed market price.
+- field_path: operating_policy.battery_min_soc_pct
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 10
+  sensitivity_max: 30
+  note: Simulation policy only; selected battery/BMS limits supersede.
+- field_path: operating_policy.battery_max_soc_pct
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 85
+  sensitivity_max: 100
+  note: Simulation policy only; selected battery/BMS limits supersede.
+- field_path: operating_policy.generator_min_loading_fraction
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 0.2
+  sensitivity_max: 0.4
+  note: Provisional 30% simulation policy; must be replaced by the actual generator manufacturer requirement.
+- field_path: load_groups.total_peak_demand_kw
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: 100
+  sensitivity_max: 160
+  note: Preserves 135 kW facility peak design assumption; six synthetic groups sum to 135 kW.
+- field_path: simulation_profile.random_seed
+  provenance_type: SYNTHETIC_ASSUMPTION
+  verification_status: REVIEWED
+  source_reference: Owner-authorized synthetic Abuja baseline v1.0, prepared 2026-12-04; no installed-equipment
+    survey, utility bill, manufacturer datasheet or metered telemetry was supplied.
+  document_id: null
+  page_or_section: null
+  entered_by: GridMind project owner instruction; values selected as synthetic engineering assumptions
+  verified_by: null
+  effective_from: '2026-12-04'
+  sensitivity_min: null
+  sensitivity_max: null
+  note: Fixed seed for repeatable reference runs.
