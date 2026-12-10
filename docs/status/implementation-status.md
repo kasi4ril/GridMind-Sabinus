@@ -222,8 +222,8 @@ Actions and a checksum-pinned secret scanner.
 | T02.1 | Public OpenAPI contract | COMPLETE |
 | T02.2 | Installation schema and canonical serialisation | COMPLETE |
 | T02.3 | Private Python compute schemas | COMPLETE |
-| T02.4 | SSE envelope and replay contract | READY |
-| T02.5 | Shared errors, timeouts and idempotency | NOT_STARTED |
+| T02.4 | SSE envelope and replay contract | COMPLETE |
+| T02.5 | Shared errors, timeouts and idempotency | READY |
 | T02.6 | Go code generation | NOT_STARTED |
 | T02.7 | Cross-language contract fixtures | NOT_STARTED |
 
@@ -280,6 +280,24 @@ Actions and a checksum-pinned secret scanner.
   scan passed. Maintainer review and hosted CI are pending. Runtime
   validation and the Go and Python fixture parity check follow at their
   scheduled integration and T02.7 gates.
+
+### T02.4 SSE contract acceptance
+
+- On 2026-12-10, implementation commit `07654378c489313ff2300896aa127be4ecb29c9b`
+  defined nine durable event types and their versioned JSON data in OpenAPI.
+  It documents per-event permissions, the site-scoped cursor and
+  `Last-Event-ID` precedence. An invalid or expired cursor receives a
+  reset frame that leaves the replay position intact.
+  [SSE guide](../api/sse.md)
+- `make check-offline` passed formatting, lint, type checks, application
+  tests and builds, and all 131 contract tests. The 32 new cases verify
+  the SSE example frames, cursor syntax and BIGINT precision, event
+  payload and permission mappings, and approval lifecycle constraints.
+  [Public contract tests](../../tests/contracts/test_public_openapi.py)
+- Prettier, Git whitespace checks and the redacted Gitleaks 8.30.1
+  history scan passed. Maintainer review and hosted CI are pending.
+  T03.8 supplies the outbox and cursor tables. T14 verifies transactional
+  replay and site authorisation against PostgreSQL.
 
 ## T24 release handover reminder
 
