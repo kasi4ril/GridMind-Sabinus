@@ -42,7 +42,7 @@ The order follows [projectplan.md §24.11](../../projectplan.md#2411-final-imple
 | T00-A | Installation-relative configuration model | COMPLETE |
 | T00-B | Synthetic Abuja reference profile | COMPLETE |
 | T01 | Repository, toolchain, local infrastructure, and CI | COMPLETE |
-| T02 | Public and private contracts and code generation | READY |
+| T02 | Public and private contracts and code generation | IN_PROGRESS |
 | T03 | Database provider, migrations, extensions, and typed queries | NOT_STARTED |
 | T04 | Domain types, units, and configuration validation | NOT_STARTED |
 | T05 | Go application and site configuration service | NOT_STARTED |
@@ -214,6 +214,34 @@ Actions and a checksum-pinned secret scanner.
   byte-identical CSS. The PostgreSQL job ran the extension query against a
   fresh database. The repository job passed hygiene and history scanning.
   [Hosted CI run 48512263227](https://github.com/kasi4ril/GridMind-Sabinus/actions/runs/48512263227)
+
+## T02 contract progress
+
+| Sub-task | Scope | Status |
+|---|---|---|
+| T02.1 | Public OpenAPI contract | COMPLETE |
+| T02.2 | Installation schema and canonical serialisation | READY |
+| T02.3 | Private Python compute schemas | NOT_STARTED |
+| T02.4 | SSE envelope and replay contract | NOT_STARTED |
+| T02.5 | Shared errors, timeouts and idempotency | NOT_STARTED |
+| T02.6 | Go code generation | NOT_STARTED |
+| T02.7 | Cross-language contract fixtures | NOT_STARTED |
+
+### T02.1 Public API acceptance
+
+- On 2026-12-10, implementation commit `374ac50efd632a31c00deb50ca61bff48639f44f`
+  defined 40 HTTP operations across 36 paths. It aligns with the approved route
+  lists, includes the deployed T01 probes, and references the approved
+  installation schema for configuration payloads.
+- Each protected operation identifies the required application permissions.
+  R-016 owns the production identity provider and authentication transport.
+  The [public API guide](../api/README.md) explains units, version pinning, the
+  approval and draft lifecycles, and replay behaviour.
+- `make bootstrap check-offline` passed the Go, Python and frontend checks
+  and the public API suite. The final `make contracts-check` run validated
+  the installation fixtures and passed 16 public contract tests using the
+  pinned OpenAPI 3.1 validator. The tests cover draft metadata, retry keys,
+  state cursors, approval states, and battery mode and quantity boundaries.
 
 ## T24 release handover reminder
 

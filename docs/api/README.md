@@ -42,8 +42,8 @@ Operational route definitions become callable as their Go workflows land.
 ## Installation versions
 
 An administrator creates an installation and drafts a configuration using
-the version routes. An empty create-version body starts from the blank
-template. An explicit source selects an approved preset or copies an
+the version routes. Send `{}` to create a draft from the blank template.
+An explicit source selects an approved preset or copies an
 existing site version. The draft document references the
 [installation JSON Schema](../../contracts/site-installation/v1/schema.json)
 so configuration structure has a single source.
