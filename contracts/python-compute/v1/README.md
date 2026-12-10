@@ -233,5 +233,6 @@ field capability.
 
 The schemas establish the wire format for T02.3. Shape checks run
 independently on each message. The service integrations implement the
-cross-message and data-store checks described above. T02.7 runs
-shared fixtures from Go and Python.
+cross-message and data-store checks described above. Go and Python run
+shared request, response and HTTP error fixtures.
+[Shared fixture guide](../../fixtures/v1/README.md)

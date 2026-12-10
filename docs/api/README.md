@@ -127,8 +127,9 @@ make bootstrap
 make contracts-check
 ```
 
-The target verifies the approved installation fixtures and canonical JSON
-hashes, validates OpenAPI 3.1 and exercises the route permissions, draft restrictions,
-replay inputs and selected engineering and approval boundaries. Tests
-resolve repository schema references locally. Shared Go and Python
-validation fixtures follow in T02.7.
+The target verifies approved installation fixtures and canonical JSON
+hashes, validates OpenAPI 3.1, and checks route permissions, draft
+restrictions, replay inputs and selected engineering and approval
+boundaries. Go and Python also validate the same versioned cases, using
+local schema references for public API, SSE, installation and private
+compute messages. [Shared fixture guide](../../contracts/fixtures/v1/README.md)

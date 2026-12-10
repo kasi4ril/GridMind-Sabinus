@@ -73,5 +73,6 @@ use its UTF-8 bytes for comparisons. [Serialisation fixtures](fixtures/canonical
 From the repository root, run `make contracts-check` after
 `make bootstrap`. The check verifies both approved documents, the pinned
 schema and seed fingerprints, the exact canonical bytes, and the rejection
-cases. Go and Python fixture parity is verified in T02.7, and Go owns runtime
-snapshot hashing in T04.5.
+cases. Go and Python also run the shared installation schema and public
+draft cases. Go runtime snapshot hashing follows in T04.5.
+[Shared fixture guide](../../fixtures/v1/README.md)

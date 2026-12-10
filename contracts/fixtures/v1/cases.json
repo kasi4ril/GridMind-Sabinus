@@ -1,0 +1,529 @@
+{
+  "payloads": {
+    "installation-draft": {
+      "schema_version": "1.0",
+      "profile_kind": "SITE_INSTALLATION_CONFIGURATION",
+      "profile_id": null,
+      "site_configuration_version_id": null,
+      "status": "DRAFT",
+      "approval_status": "PENDING_REVIEW",
+      "readiness": "DRAFT_INCOMPLETE",
+      "site": {
+        "site_code": null,
+        "display_name": null,
+        "country_code": "NG",
+        "timezone": null,
+        "environment": "SIMULATION_ONLY"
+      },
+      "utility_connection": {
+        "import_capacity_kw": null
+      },
+      "assets": [
+        {
+          "asset_code": "FIXTURE-BATTERY",
+          "asset_type": "BATTERY",
+          "specification_status": "UNKNOWN"
+        }
+      ],
+      "load_groups": [],
+      "tariff_schedules": [],
+      "fuel_price_schedules": [],
+      "operating_policy": {},
+      "simulation_profile": {},
+      "provenance_registry": [],
+      "validation_summary": null,
+      "configuration_hash": null
+    },
+    "configuration-source": {
+      "template_id": "fixture-template"
+    },
+    "retry-key": "step_f31.01",
+    "invalid-retry-key": "two keys",
+    "site-state": {
+      "site": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "site_code": "FIXTURE-SITE",
+        "display_name": "Schema test site",
+        "country_code": "NG",
+        "timezone": "Africa/Lagos",
+        "currency_code": "NGN",
+        "environment": "SIMULATION_ONLY"
+      },
+      "event_cursor": "00000000-0000-4000-8000-000000000001:0",
+      "simulation": null,
+      "telemetry": null,
+      "forecast": null
+    },
+    "dispatch-step": {
+      "step_index": 0,
+      "target_time": "2026-01-15T08:00:00Z",
+      "solar_used_kw": 8,
+      "solar_curtailed_kw": 0,
+      "grid_import_kw": 4,
+      "diesel_kw": 0,
+      "battery_charge_kw": 0.5,
+      "battery_discharge_kw": 0,
+      "noncritical_shed_kw": 0,
+      "soc_start_pct": 40,
+      "soc_end_pct": 40.2,
+      "expected_step_cost": null
+    },
+    "forecast-value": {
+      "target_code": "FACILITY_DEMAND_KW",
+      "forecast_time": "2026-01-15T08:00:00Z",
+      "step_index": 0,
+      "predicted_value_kw": 12.3456789012345,
+      "lower_bound_kw": null
+    },
+    "approval": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "dispatch_plan_id": "00000000-0000-4000-8000-000000000003",
+      "telemetry_snapshot_id": "00000000-0000-4000-8000-000000000004",
+      "site_configuration_version_id": "00000000-0000-4000-8000-000000000005",
+      "configuration_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "plan_version": 1,
+      "action_type": "SIMULATED_GENERATOR_START",
+      "reason": "The simulated action requires an operator decision.",
+      "expected_impact": {
+        "critical_energy_not_served_kwh": 0
+      },
+      "status": "APPROVED",
+      "requested_at": "2026-01-15T08:00:00Z",
+      "expires_at": "2026-01-15T08:15:00Z"
+    },
+    "conflict": {
+      "success": false,
+      "error": {
+        "code": "IDEMPOTENCY_CONFLICT",
+        "message": "The key is bound to different inputs."
+      }
+    },
+    "snapshot-event": {
+      "event_seq": "9007199254740993",
+      "event_id": "00000000-0000-4000-8000-000000000006",
+      "event_type": "telemetry.snapshot.created",
+      "site_id": "00000000-0000-4000-8000-000000000001",
+      "simulation_run_id": "00000000-0000-4000-8000-000000000007",
+      "aggregate_type": "TELEMETRY_SNAPSHOT",
+      "aggregate_id": "00000000-0000-4000-8000-000000000004",
+      "occurred_at": "2026-01-15T08:00:00Z",
+      "recorded_at": "2026-01-15T08:00:01Z",
+      "schema_version": 1,
+      "payload": {
+        "quality_status": "GOOD",
+        "synthetic": true
+      },
+      "trace_id": "00000000-0000-4000-8000-000000000008"
+    },
+    "stream-reset": {
+      "event_type": "stream.reset_required",
+      "site_id": "00000000-0000-4000-8000-000000000001",
+      "schema_version": 1,
+      "reason": "CURSOR_EXPIRED"
+    },
+    "private-unavailable": {
+      "contract_version": "v1",
+      "error": {
+        "code": "SERVICE_UNAVAILABLE",
+        "message": "Compute is temporarily unavailable."
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "installation-unknowns-explicit",
+      "schema": "contracts/site-installation/v1/schema.json",
+      "valid": true,
+      "payload": "installation-draft"
+    },
+    {
+      "name": "installation-rejects-another-version",
+      "schema": "contracts/site-installation/v1/schema.json",
+      "valid": false,
+      "payload": "installation-draft",
+      "overrides": {
+        "schema_version": "2.0"
+      }
+    },
+    {
+      "name": "installation-rejects-negative-import-kw",
+      "schema": "contracts/site-installation/v1/schema.json",
+      "valid": false,
+      "payload": "installation-draft",
+      "overrides": {
+        "utility_connection": {
+          "import_capacity_kw": -1
+        }
+      }
+    },
+    {
+      "name": "installation-rejects-unknown-asset-type",
+      "schema": "contracts/site-installation/v1/schema.json",
+      "valid": false,
+      "payload": "installation-draft",
+      "overrides": {
+        "assets": [
+          {
+            "asset_code": "FIXTURE-BATTERY",
+            "asset_type": "UNSUPPORTED_ASSET",
+            "specification_status": "UNKNOWN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "public-draft-accepts-neutral-metadata",
+      "schema": "api/openapi.yaml#/components/schemas/DraftConfigurationDocument",
+      "valid": true,
+      "payload": "installation-draft"
+    },
+    {
+      "name": "public-draft-rejects-active-state",
+      "schema": "api/openapi.yaml#/components/schemas/DraftConfigurationDocument",
+      "valid": false,
+      "payload": "installation-draft",
+      "overrides": {
+        "status": "ACTIVE"
+      }
+    },
+    {
+      "name": "public-draft-source-one-selection",
+      "schema": "api/openapi.yaml#/components/schemas/CreateConfigurationVersionRequest",
+      "valid": true,
+      "payload": "configuration-source"
+    },
+    {
+      "name": "public-draft-source-rejects-two-selections",
+      "schema": "api/openapi.yaml#/components/schemas/CreateConfigurationVersionRequest",
+      "valid": false,
+      "payload": "configuration-source",
+      "overrides": {
+        "source_version_id": "00000000-0000-4000-8000-000000000005"
+      }
+    },
+    {
+      "name": "public-idempotency-key",
+      "schema": "api/openapi.yaml#/components/parameters/IdempotencyKey/schema",
+      "valid": true,
+      "payload": "retry-key"
+    },
+    {
+      "name": "public-idempotency-key-rejects-whitespace",
+      "schema": "api/openapi.yaml#/components/parameters/IdempotencyKey/schema",
+      "valid": false,
+      "payload": "invalid-retry-key"
+    },
+    {
+      "name": "public-state-accepts-empty-run",
+      "schema": "api/openapi.yaml#/components/schemas/SiteState",
+      "valid": true,
+      "payload": "site-state"
+    },
+    {
+      "name": "public-state-rejects-unscoped-cursor",
+      "schema": "api/openapi.yaml#/components/schemas/SiteState",
+      "valid": false,
+      "payload": "site-state",
+      "overrides": {
+        "event_cursor": "0"
+      }
+    },
+    {
+      "name": "public-dispatch-charge-step",
+      "schema": "api/openapi.yaml#/components/schemas/DispatchStep",
+      "valid": true,
+      "payload": "dispatch-step"
+    },
+    {
+      "name": "public-dispatch-rejects-concurrent-battery-modes",
+      "schema": "api/openapi.yaml#/components/schemas/DispatchStep",
+      "valid": false,
+      "payload": "dispatch-step",
+      "overrides": {
+        "battery_discharge_kw": 0.5
+      }
+    },
+    {
+      "name": "public-dispatch-rejects-soc-over-100",
+      "schema": "api/openapi.yaml#/components/schemas/DispatchStep",
+      "valid": false,
+      "payload": "dispatch-step",
+      "overrides": {
+        "soc_end_pct": 101
+      }
+    },
+    {
+      "name": "public-forecast-null-lower-bound",
+      "schema": "api/openapi.yaml#/components/schemas/ForecastValue",
+      "valid": true,
+      "payload": "forecast-value"
+    },
+    {
+      "name": "public-forecast-rejects-negative-power",
+      "schema": "api/openapi.yaml#/components/schemas/ForecastValue",
+      "valid": false,
+      "payload": "forecast-value",
+      "overrides": {
+        "predicted_value_kw": -1
+      }
+    },
+    {
+      "name": "public-approval-approved-state",
+      "schema": "api/openapi.yaml#/components/schemas/Approval",
+      "valid": true,
+      "payload": "approval"
+    },
+    {
+      "name": "public-approval-rejects-revalidation-as-state",
+      "schema": "api/openapi.yaml#/components/schemas/Approval",
+      "valid": false,
+      "payload": "approval",
+      "overrides": {
+        "status": "REVALIDATED"
+      }
+    },
+    {
+      "name": "public-http-conflict",
+      "schema": "api/openapi.yaml#/components/responses/Conflict/content/application~1json/schema",
+      "valid": true,
+      "payload": "conflict"
+    },
+    {
+      "name": "public-http-conflict-rejects-validation-code",
+      "schema": "api/openapi.yaml#/components/responses/Conflict/content/application~1json/schema",
+      "valid": false,
+      "payload": "conflict",
+      "overrides": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "The key is bound to different inputs."
+        }
+      }
+    },
+    {
+      "name": "sse-sequence-preserves-bigint-text",
+      "schema": "api/openapi.yaml#/components/schemas/SiteStreamMessage",
+      "valid": true,
+      "payload": "snapshot-event"
+    },
+    {
+      "name": "sse-rejects-numeric-sequence",
+      "schema": "api/openapi.yaml#/components/schemas/SiteStreamMessage",
+      "valid": false,
+      "payload": "snapshot-event",
+      "overrides": {
+        "event_seq": 9007199254740992
+      }
+    },
+    {
+      "name": "sse-rejects-incompatible-aggregate",
+      "schema": "api/openapi.yaml#/components/schemas/SiteStreamMessage",
+      "valid": false,
+      "payload": "snapshot-event",
+      "overrides": {
+        "aggregate_type": "DISPATCH_PLAN"
+      }
+    },
+    {
+      "name": "sse-reset-requires-new-snapshot",
+      "schema": "api/openapi.yaml#/components/schemas/SiteStreamMessage",
+      "valid": true,
+      "payload": "stream-reset"
+    },
+    {
+      "name": "sse-reset-rejects-replay-position",
+      "schema": "api/openapi.yaml#/components/schemas/SiteStreamMessage",
+      "valid": false,
+      "payload": "stream-reset",
+      "overrides": {
+        "event_seq": "1"
+      }
+    },
+    {
+      "name": "private-http-unavailable",
+      "schema": "contracts/python-compute/v1/transport-error.schema.json",
+      "valid": true,
+      "payload": "private-unavailable"
+    },
+    {
+      "name": "private-http-rejects-operation-error-code",
+      "schema": "contracts/python-compute/v1/transport-error.schema.json",
+      "valid": false,
+      "payload": "private-unavailable",
+      "overrides": {
+        "error": {
+          "code": "COMPUTE_FAILED",
+          "message": "Compute is temporarily unavailable."
+        }
+      }
+    },
+    {
+      "name": "private-forecast-predict-request",
+      "schema": "contracts/python-compute/v1/forecast-predict.request.schema.json",
+      "valid": true,
+      "example": ["forecast-predict", "request"]
+    },
+    {
+      "name": "private-forecast-predict-rejects-local-deadline",
+      "schema": "contracts/python-compute/v1/forecast-predict.request.schema.json",
+      "valid": false,
+      "example": ["forecast-predict", "request"],
+      "overrides": {
+        "deadline_at": "2026-02-01T13:00:00+01:00"
+      }
+    },
+    {
+      "name": "private-forecast-predict-response",
+      "schema": "contracts/python-compute/v1/forecast-predict.response.schema.json",
+      "valid": true,
+      "example": ["forecast-predict", "response"]
+    },
+    {
+      "name": "private-forecast-predict-rejects-invalid-correlation-uuid",
+      "schema": "contracts/python-compute/v1/forecast-predict.response.schema.json",
+      "valid": false,
+      "example": ["forecast-predict", "response"],
+      "overrides": {
+        "correlation_id": "fixture-id"
+      }
+    },
+    {
+      "name": "private-optimization-solve-request",
+      "schema": "contracts/python-compute/v1/optimization-solve.request.schema.json",
+      "valid": true,
+      "example": ["optimization-solve", "request"]
+    },
+    {
+      "name": "private-optimization-solve-rejects-zero-interval",
+      "schema": "contracts/python-compute/v1/optimization-solve.request.schema.json",
+      "valid": false,
+      "example": ["optimization-solve", "request"],
+      "overrides": {
+        "horizon": {
+          "horizon_start": "2026-01-15T08:00:00Z",
+          "interval_hours": 0,
+          "horizon_steps": 2
+        }
+      }
+    },
+    {
+      "name": "private-optimization-solve-response",
+      "schema": "contracts/python-compute/v1/optimization-solve.response.schema.json",
+      "valid": true,
+      "example": ["optimization-solve", "response"]
+    },
+    {
+      "name": "private-optimization-solve-rejects-candidate-for-infeasible-status",
+      "schema": "contracts/python-compute/v1/optimization-solve.response.schema.json",
+      "valid": false,
+      "example": ["optimization-solve", "response"],
+      "overrides": {
+        "status": "INFEASIBLE"
+      }
+    },
+    {
+      "name": "private-rag-ingest-request",
+      "schema": "contracts/python-compute/v1/rag-ingest.request.schema.json",
+      "valid": true,
+      "example": ["rag-ingest", "request"]
+    },
+    {
+      "name": "private-rag-ingest-rejects-unrecognised-contract-version",
+      "schema": "contracts/python-compute/v1/rag-ingest.request.schema.json",
+      "valid": false,
+      "example": ["rag-ingest", "request"],
+      "overrides": {
+        "contract_version": "v2"
+      }
+    },
+    {
+      "name": "private-rag-ingest-response",
+      "schema": "contracts/python-compute/v1/rag-ingest.response.schema.json",
+      "valid": true,
+      "example": ["rag-ingest", "response"]
+    },
+    {
+      "name": "private-rag-ingest-rejects-result-on-error",
+      "schema": "contracts/python-compute/v1/rag-ingest.response.schema.json",
+      "valid": false,
+      "example": ["rag-ingest", "response"],
+      "overrides": {
+        "status": "ERROR"
+      }
+    },
+    {
+      "name": "private-rag-retrieve-request",
+      "schema": "contracts/python-compute/v1/rag-retrieve.request.schema.json",
+      "valid": true,
+      "example": ["rag-retrieve", "request"]
+    },
+    {
+      "name": "private-rag-retrieve-rejects-empty-collection-scope",
+      "schema": "contracts/python-compute/v1/rag-retrieve.request.schema.json",
+      "valid": false,
+      "example": ["rag-retrieve", "request"],
+      "overrides": {
+        "collections": []
+      }
+    },
+    {
+      "name": "private-rag-retrieve-response",
+      "schema": "contracts/python-compute/v1/rag-retrieve.response.schema.json",
+      "valid": true,
+      "example": ["rag-retrieve", "response"]
+    },
+    {
+      "name": "private-rag-retrieve-rejects-error-on-completed",
+      "schema": "contracts/python-compute/v1/rag-retrieve.response.schema.json",
+      "valid": false,
+      "example": ["rag-retrieve", "response"],
+      "overrides": {
+        "error": {
+          "code": "COMPUTE_FAILED",
+          "message": "The computation did not complete."
+        }
+      }
+    },
+    {
+      "name": "private-copilot-answer-request",
+      "schema": "contracts/python-compute/v1/copilot-answer.request.schema.json",
+      "valid": true,
+      "example": ["copilot-answer", "request"]
+    },
+    {
+      "name": "private-copilot-answer-rejects-unrecognised-tools",
+      "schema": "contracts/python-compute/v1/copilot-answer.request.schema.json",
+      "valid": false,
+      "example": ["copilot-answer", "request"],
+      "overrides": {
+        "tools": ["approve_dispatch"]
+      }
+    },
+    {
+      "name": "private-copilot-answer-response",
+      "schema": "contracts/python-compute/v1/copilot-answer.response.schema.json",
+      "valid": true,
+      "example": ["copilot-answer", "response"]
+    },
+    {
+      "name": "private-copilot-answer-rejects-uncited-supported-answer",
+      "schema": "contracts/python-compute/v1/copilot-answer.response.schema.json",
+      "valid": false,
+      "example": ["copilot-answer", "response"],
+      "overrides": {
+        "result": {
+          "model": {
+            "provider": "fixture-provider",
+            "model_name": "fixture-answer-model",
+            "model_version": "fixture-answer-v1",
+            "prompt_version": "fixture-prompt-v1"
+          },
+          "answer": "The predicted demand is 30 kW.",
+          "evidence_status": "SUPPORTED",
+          "citations": [],
+          "limitations": []
+        }
+      }
+    }
+  ]
+}

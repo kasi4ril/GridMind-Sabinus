@@ -89,18 +89,18 @@ generate-check:
 		fi
 
 format:
-	gofmt -w cmd internal
+	gofmt -w cmd internal tests/contracts
 	$(PYTHON) -m ruff format --config "$(PYTHON_CONFIG)" $(PYTHON_SOURCES)
 	npm run format
 
 format-check:
-	@set -eu; gridmind_unformatted=$$(gofmt -l cmd internal); \
+	@set -eu; gridmind_unformatted=$$(gofmt -l cmd internal tests/contracts); \
 		test -z "$$gridmind_unformatted" || { printf '%s\n' "$$gridmind_unformatted" >&2; exit 1; }
 	$(PYTHON) -m ruff format --check --config "$(PYTHON_CONFIG)" $(PYTHON_SOURCES)
 	npm run format:check
 
 lint:
-	go vet $(GO_PACKAGES)
+	go vet $(GO_PACKAGES) ./tests/contracts
 	$(PYTHON) -m ruff check --config "$(PYTHON_CONFIG)" $(PYTHON_SOURCES)
 	cd "$(PYTHON_SERVICE)" && ./.venv/bin/python -m mypy app tests
 	npm run lint
@@ -124,6 +124,7 @@ validate-configs:
 	$(PYTHON) scripts/validate_configs.py
 
 contracts-check: validate-configs
+	go test -count=1 ./tests/contracts
 	$(PYTHON) -m pytest -q tests/contracts
 
 build: css-build
